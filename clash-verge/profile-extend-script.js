@@ -19,15 +19,17 @@
  * - aiRuleProviderNames：使用 AI 代理组的 rule-provider 名称。
  * - tiktokProxyGroup：TikTok 专用代理组，选项与 AI 代理组相同。
  * - tiktokRuleProviderNames：强制使用 TikTok 代理组的 rule-provider 名称。
- * - googleProxyGroup：YouTube、Gemini 和 Google 共用的代理组，选项与 AI 代理组相同。
+ * - youtubeProxyGroup：YouTube 专用代理组，选项与 AI 代理组相同。
+ * - youtubeRuleProviderNames：强制使用 YouTube 代理组的 rule-provider 名称。
+ * - googleProxyGroup：Gemini 和 Google 共用的代理组，选项与 AI 代理组相同。
  * - googleServiceRuleProviderNames：优先于通用 Google 规则匹配的 Google 服务规则集。
  * - rejectRuleProviderNames：使用 REJECT 策略的 rule-provider 名称。
  * - directRuleProviderNames：使用 DIRECT 策略的 rule-provider 名称。
  * - proxyRuleProviderNames：使用当前 profile 代理策略的 rule-provider 名称。
  *
  * 规则顺序为 directRuleProviderNames、rejectRuleProviderNames、
- * aiRuleProviderNames、tiktokRuleProviderNames、googleServiceRuleProviderNames、
- * proxyRuleProviderNames、通用 Google 规则、订阅原规则，
+ * aiRuleProviderNames、tiktokRuleProviderNames、youtubeRuleProviderNames、
+ * googleServiceRuleProviderNames、proxyRuleProviderNames、通用 Google 规则、订阅原规则，
  * Mihomo 按首条匹配规则执行。脚本只筛选和排序代理组中的真实订阅节点引用，不删除 config.proxies 中的节点定义，
  * 外部节点由内核按脚本生成的 filter 筛选，来源前缀不参与节点名称匹配。
  * DIRECT、REJECT 以及其他代理组引用会保留在原位置。上述列表中的 name 仅用于标注，
@@ -147,6 +149,12 @@ const tiktokProxyGroup = {
   icon: `${proxyGroupIconBaseUrl}/TikTok.png`,
 };
 
+const youtubeProxyGroup = {
+  name: "📺 YouTube",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/YouTube.png`,
+};
+
 const googleProxyGroup = {
   name: "🌐 Google",
   type: "select",
@@ -158,7 +166,8 @@ const directRuleProviderNames = ["GameDirect"];
 const proxyRuleProviderNames = ["GameProxy", "PayPal"];
 const aiRuleProviderNames = ["OpenAI", "Anthropic"];
 const tiktokRuleProviderNames = ["TikTok"];
-const googleServiceRuleProviderNames = ["YouTube", "Gemini"];
+const youtubeRuleProviderNames = ["YouTube"];
+const googleServiceRuleProviderNames = ["Gemini"];
 
 function buildProxyGroupRuleProviderRules(config, providerNames, groupName) {
   if (!getProxyGroupNames(config).includes(groupName)) return [];
@@ -181,6 +190,14 @@ function buildTikTokProxyRules(config) {
     config,
     tiktokRuleProviderNames,
     tiktokProxyGroup.name,
+  );
+}
+
+function buildYouTubeProxyRules(config) {
+  return buildProxyGroupRuleProviderRules(
+    config,
+    youtubeRuleProviderNames,
+    youtubeProxyGroup.name,
   );
 }
 
@@ -283,6 +300,7 @@ function mergeProxyRules(config, profileName) {
       .concat(buildRejectRules())
       .concat(buildAiProxyRules(config))
       .concat(buildTikTokProxyRules(config))
+      .concat(buildYouTubeProxyRules(config))
       .concat(buildGoogleServiceProxyRules(config))
       .concat(buildProxyRuleProviderRules(proxyPolicy))
       .concat(
@@ -709,6 +727,12 @@ function main(config, profileName) {
     profileName,
     aiProxyGroup,
     "[clash-verge] No proxy groups found for AI. AI rules were skipped.",
+  );
+  ensureSelectProxyGroup(
+    config,
+    profileName,
+    youtubeProxyGroup,
+    "[clash-verge] No proxy groups found for YouTube. YouTube rules were skipped.",
   );
   ensureSelectProxyGroup(
     config,

@@ -15,6 +15,7 @@
 | [gemini.yaml](rules/clash/gemini.yaml) | Gemini、Google AI Studio 和 Gemini API 代理规则 |
 | [openai.yaml](rules/clash/openai.yaml) | OpenAI 代理规则 |
 | [tiktok.yaml](rules/clash/tiktok.yaml) | TikTok 代理规则（排除国内抖音域名） |
+| [youtube.yaml](rules/clash/youtube.yaml) | YouTube 代理规则 |
 | [game-direct.yaml](rules/clash/game-direct.yaml) | 游戏下载与国内服务直连规则 |
 | [game-proxy.yaml](rules/clash/game-proxy.yaml) | 游戏商店、社区与账号服务代理规则 |
 
@@ -27,6 +28,7 @@
 | [gemini.list](rules/quantumult-x/gemini.list) | Gemini、Google AI Studio 和 Gemini API 代理规则 |
 | [openai.list](rules/quantumult-x/openai.list) | OpenAI 代理规则 |
 | [tiktok.list](rules/quantumult-x/tiktok.list) | TikTok 代理规则（排除国内抖音域名） |
+| [youtube.list](rules/quantumult-x/youtube.list) | YouTube 代理规则 |
 | [game.list](rules/quantumult-x/game.list) | 游戏平台分流规则 |
 | [personality.list](rules/quantumult-x/personality.list) | 自用补充规则 |
 
@@ -99,8 +101,9 @@ clash verge rev 的执行顺序为：全局扩展配置 → 全局扩展脚本 �
 - `excludedProxyNameRules`：节点名称黑名单。
 - `includedProxyNameRules`：节点名称白名单。非空时只保留命中的订阅节点；黑名单优先，空数组表示不限制。
 - `aiRuleProviderNames`：OpenAI 和 Anthropic 使用 `🤖 AI`。
-- `googleProxyGroup`：YouTube、Gemini 和通用 Google 规则共用 `🌐 Google`，可选择当前主代理组及可用的 `🇺🇸 US`、`🇯🇵 JP`。
-- `tiktokRuleProviderNames`、`rejectRuleProviderNames`、`directRuleProviderNames` 与 `proxyRuleProviderNames`：对应 provider 的分流策略。
+- `youtubeProxyGroup`：YouTube 规则使用 `📺 YouTube`，可选择当前主代理组及可用的 `🇺🇸 US`、`🇯🇵 JP`。
+- `googleProxyGroup`：Gemini 和通用 Google 规则共用 `🌐 Google`，可选择当前主代理组及可用的 `🇺🇸 US`、`🇯🇵 JP`。
+- `tiktokRuleProviderNames`、`youtubeRuleProviderNames`、`rejectRuleProviderNames`、`directRuleProviderNames` 与 `proxyRuleProviderNames`：对应 provider 的分流策略。
 
 脚本插入规则时采用以下顺序：
 
@@ -109,7 +112,8 @@ clash verge rev 的执行顺序为：全局扩展配置 → 全局扩展脚本 �
 广告拦截规则
 AI 规则（OpenAI → Anthropic）
 TikTok 规则
-Google 服务规则（YouTube → Gemini）
+YouTube 规则
+Google 服务规则（Gemini）
 代理 provider 规则（GameProxy → PayPal）
 通用 Google 规则
 订阅原有规则
@@ -124,4 +128,5 @@ Mihomo 使用首条命中的规则，修改这些列表时需保留所需的优�
 - Gemini 规则：[blackmatrix7 的 Gemini 规则](https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml)、[Google AI Studio](https://aistudio.google.com/)。
 - OpenAI 规则：[OpenAI 官方网络建议](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)。
 - TikTok 规则：[blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)、[ddgksf2013/Filter](https://github.com/ddgksf2013/Filter)、[v2fly/domain-list-community](https://github.com/v2fly/domain-list-community)。
+- YouTube 规则：[blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)、[v2fly/domain-list-community](https://github.com/v2fly/domain-list-community)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)。
 - 游戏平台规则： [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)。
