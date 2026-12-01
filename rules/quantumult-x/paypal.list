@@ -1,0 +1,62 @@
+# NAME: PayPal
+# POLICY: proxy
+# SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/quantumult-x/paypal.list
+# REFERENCE: https://github.com/gwyntoria/network_config_set/blob/main/rules/clash/paypal.yaml
+# UPDATED: 2026-12-01
+# HOST: 1
+# HOST-SUFFIX: 44
+# TOTAL: 45
+# 仅保留活跃业务域名，剔除 MarkMonitor 拼写错误/停放域、宽泛关键字规则及国内直连域（paypal.cn 等），补充 braintree-api.com 与现代生态域。
+
+# PayPal 核心服务、静态资源、开发者与企业域名。
+HOST-SUFFIX,billmelater.com,proxy
+HOST-SUFFIX,paypal-communications.com,proxy
+HOST-SUFFIX,paypal-community.com,proxy
+HOST-SUFFIX,paypal-corp.com,proxy
+HOST-SUFFIX,paypal-engineering.com,proxy
+HOST-SUFFIX,paypal-europe.com,proxy
+HOST-SUFFIX,paypal-here.com,proxy
+HOST-SUFFIX,paypal-latam.com,proxy
+HOST-SUFFIX,paypal-mktg.com,proxy
+HOST-SUFFIX,paypal-notify.com,proxy
+HOST-SUFFIX,paypal-status.com,proxy
+HOST-SUFFIX,paypal-support.com,proxy
+HOST-SUFFIX,paypal.com,proxy
+HOST-SUFFIX,paypal.me,proxy
+HOST-SUFFIX,paypalcommunity.com,proxy
+HOST-SUFFIX,paypalcorp.com,proxy
+HOST-SUFFIX,paypalcredit.com,proxy
+HOST-SUFFIX,paypalgivingfund.org,proxy
+HOST-SUFFIX,paypalinc.com,proxy
+HOST-SUFFIX,paypalobjects.com,proxy
+HOST-SUFFIX,pppds.com,proxy
+HOST-SUFFIX,pypl.com,proxy
+
+# PayPal 区域站点域名（不含国内直连域 paypal.cn）。
+HOST-SUFFIX,paypal.ca,proxy
+HOST-SUFFIX,paypal.com.cn,proxy
+HOST-SUFFIX,paypal.com.hk,proxy
+HOST-SUFFIX,paypal.com.sg,proxy
+HOST-SUFFIX,paypal.hk,proxy
+HOST-SUFFIX,paypal.jp,proxy
+HOST-SUFFIX,paypal.us,proxy
+
+# Braintree 支付网关与 API。
+HOST-SUFFIX,braintree-api.com,proxy
+HOST-SUFFIX,braintreegateway.com,proxy
+HOST-SUFFIX,braintreepayments.com,proxy
+HOST-SUFFIX,braintreeps.com,proxy
+HOST-SUFFIX,card.io,proxy
+HOST-SUFFIX,getbraintree.com,proxy
+
+# PayPal 旗下支付与金融生态（Venmo、Xoom、LoanBuilder、Hyperwallet、Zettle、Honey）。
+HOST-SUFFIX,hyperwallet.com,proxy
+HOST-SUFFIX,joinhoney.com,proxy
+HOST-SUFFIX,loanbuilder.com,proxy
+HOST-SUFFIX,s-xoom.com,proxy
+HOST-SUFFIX,swiftcapital.com,proxy
+HOST-SUFFIX,swiftfinancial.com,proxy
+HOST-SUFFIX,venmo.com,proxy
+HOST-SUFFIX,xoom.com,proxy
+HOST-SUFFIX,zettle.com,proxy
+HOST,venmo.s3.amazonaws.com,proxy

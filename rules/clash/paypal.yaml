@@ -1,0 +1,64 @@
+# NAME: PayPal
+# POLICY: proxy
+# SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/paypal.yaml
+# REFERENCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PayPal/PayPal.yaml
+# REFERENCE: https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/paypal
+# REFERENCE: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.list
+# UPDATED: 2026-12-01
+# DOMAIN: 1
+# DOMAIN-SUFFIX: 44
+# TOTAL: 45
+# 仅保留活跃业务域名，剔除 MarkMonitor 拼写错误/停放域、宽泛关键字规则及国内直连域（paypal.cn 等），补充 braintree-api.com 与现代生态域。
+payload:
+  # PayPal 核心服务、静态资源、开发者与企业域名。
+  - DOMAIN-SUFFIX,billmelater.com
+  - DOMAIN-SUFFIX,paypal-communications.com
+  - DOMAIN-SUFFIX,paypal-community.com
+  - DOMAIN-SUFFIX,paypal-corp.com
+  - DOMAIN-SUFFIX,paypal-engineering.com
+  - DOMAIN-SUFFIX,paypal-europe.com
+  - DOMAIN-SUFFIX,paypal-here.com
+  - DOMAIN-SUFFIX,paypal-latam.com
+  - DOMAIN-SUFFIX,paypal-mktg.com
+  - DOMAIN-SUFFIX,paypal-notify.com
+  - DOMAIN-SUFFIX,paypal-status.com
+  - DOMAIN-SUFFIX,paypal-support.com
+  - DOMAIN-SUFFIX,paypal.com
+  - DOMAIN-SUFFIX,paypal.me
+  - DOMAIN-SUFFIX,paypalcommunity.com
+  - DOMAIN-SUFFIX,paypalcorp.com
+  - DOMAIN-SUFFIX,paypalcredit.com
+  - DOMAIN-SUFFIX,paypalgivingfund.org
+  - DOMAIN-SUFFIX,paypalinc.com
+  - DOMAIN-SUFFIX,paypalobjects.com
+  - DOMAIN-SUFFIX,pppds.com
+  - DOMAIN-SUFFIX,pypl.com
+
+  # PayPal 区域站点域名（不含国内直连域 paypal.cn）。
+  - DOMAIN-SUFFIX,paypal.ca
+  - DOMAIN-SUFFIX,paypal.com.cn
+  - DOMAIN-SUFFIX,paypal.com.hk
+  - DOMAIN-SUFFIX,paypal.com.sg
+  - DOMAIN-SUFFIX,paypal.hk
+  - DOMAIN-SUFFIX,paypal.jp
+  - DOMAIN-SUFFIX,paypal.us
+
+  # Braintree 支付网关与 API。
+  - DOMAIN-SUFFIX,braintree-api.com
+  - DOMAIN-SUFFIX,braintreegateway.com
+  - DOMAIN-SUFFIX,braintreepayments.com
+  - DOMAIN-SUFFIX,braintreeps.com
+  - DOMAIN-SUFFIX,card.io
+  - DOMAIN-SUFFIX,getbraintree.com
+
+  # PayPal 旗下支付与金融生态（Venmo、Xoom、LoanBuilder、Hyperwallet、Zettle、Honey）。
+  - DOMAIN-SUFFIX,hyperwallet.com
+  - DOMAIN-SUFFIX,joinhoney.com
+  - DOMAIN-SUFFIX,loanbuilder.com
+  - DOMAIN-SUFFIX,s-xoom.com
+  - DOMAIN-SUFFIX,swiftcapital.com
+  - DOMAIN-SUFFIX,swiftfinancial.com
+  - DOMAIN-SUFFIX,venmo.com
+  - DOMAIN-SUFFIX,xoom.com
+  - DOMAIN-SUFFIX,zettle.com
+  - DOMAIN,venmo.s3.amazonaws.com

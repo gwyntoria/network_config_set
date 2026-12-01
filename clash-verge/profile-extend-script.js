@@ -23,13 +23,16 @@
  * - youtubeRuleProviderNames：强制使用 YouTube 代理组的 rule-provider 名称。
  * - googleProxyGroup：Gemini 和 Google 共用的代理组，选项与 AI 代理组相同。
  * - googleServiceRuleProviderNames：优先于通用 Google 规则匹配的 Google 服务规则集。
+ * - paypalProxyGroup：PayPal 专用代理组，选项与 AI 代理组相同。
+ * - paypalRuleProviderNames：强制使用 PayPal 代理组的 rule-provider 名称。
  * - rejectRuleProviderNames：使用 REJECT 策略的 rule-provider 名称。
  * - directRuleProviderNames：使用 DIRECT 策略的 rule-provider 名称。
  * - proxyRuleProviderNames：使用当前 profile 代理策略的 rule-provider 名称。
  *
  * 规则顺序为 directRuleProviderNames、rejectRuleProviderNames、
  * aiRuleProviderNames、tiktokRuleProviderNames、youtubeRuleProviderNames、
- * googleServiceRuleProviderNames、proxyRuleProviderNames、通用 Google 规则、订阅原规则，
+ * googleServiceRuleProviderNames、paypalRuleProviderNames、
+ * proxyRuleProviderNames、通用 Google 规则、订阅原规则，
  * Mihomo 按首条匹配规则执行。脚本只筛选和排序代理组中的真实订阅节点引用，不删除 config.proxies 中的节点定义，
  * 外部节点由内核按脚本生成的 filter 筛选，来源前缀不参与节点名称匹配。
  * DIRECT、REJECT 以及其他代理组引用会保留在原位置。上述列表中的 name 仅用于标注，
@@ -161,10 +164,17 @@ const googleProxyGroup = {
   icon: `${proxyGroupIconBaseUrl}/Google.png`,
 };
 
+const paypalProxyGroup = {
+  name: "💳 PayPal",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/PayPal.png`,
+};
+
 const rejectRuleProviderNames = ["AD"];
 const directRuleProviderNames = ["GameDirect"];
-const proxyRuleProviderNames = ["GameProxy", "PayPal"];
+const proxyRuleProviderNames = ["GameProxy"];
 const aiRuleProviderNames = ["OpenAI", "Anthropic"];
+const paypalRuleProviderNames = ["PayPal"];
 const tiktokRuleProviderNames = ["TikTok"];
 const youtubeRuleProviderNames = ["YouTube"];
 const googleServiceRuleProviderNames = ["Gemini"];
@@ -206,6 +216,14 @@ function buildGoogleServiceProxyRules(config) {
     config,
     googleServiceRuleProviderNames,
     googleProxyGroup.name,
+  );
+}
+
+function buildPayPalProxyRules(config) {
+  return buildProxyGroupRuleProviderRules(
+    config,
+    paypalRuleProviderNames,
+    paypalProxyGroup.name,
   );
 }
 
@@ -299,6 +317,7 @@ function mergeProxyRules(config, profileName) {
     buildDirectRuleProviderRules()
       .concat(buildRejectRules())
       .concat(buildAiProxyRules(config))
+      .concat(buildPayPalProxyRules(config))
       .concat(buildTikTokProxyRules(config))
       .concat(buildYouTubeProxyRules(config))
       .concat(buildGoogleServiceProxyRules(config))
@@ -739,6 +758,12 @@ function main(config, profileName) {
     profileName,
     googleProxyGroup,
     "[clash-verge] No proxy groups found for Google. Google rules were skipped.",
+  );
+  ensureSelectProxyGroup(
+    config,
+    profileName,
+    paypalProxyGroup,
+    "[clash-verge] No proxy groups found for PayPal. PayPal rules were skipped.",
   );
   filterAndSortProxyGroupProxies(config);
   mergeProxyRules(config, profileName);
