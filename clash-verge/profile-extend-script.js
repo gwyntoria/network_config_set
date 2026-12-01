@@ -738,14 +738,20 @@ function main(config, profileName) {
   ensureSelectProxyGroup(
     config,
     profileName,
-    tiktokProxyGroup,
-    "[clash-verge] No proxy groups found for TikTok. TikTok rules were skipped.",
+    aiProxyGroup,
+    "[clash-verge] No proxy groups found for AI. AI rules were skipped.",
   );
   ensureSelectProxyGroup(
     config,
     profileName,
-    aiProxyGroup,
-    "[clash-verge] No proxy groups found for AI. AI rules were skipped.",
+    paypalProxyGroup,
+    "[clash-verge] No proxy groups found for PayPal. PayPal rules were skipped.",
+  );
+  ensureSelectProxyGroup(
+    config,
+    profileName,
+    tiktokProxyGroup,
+    "[clash-verge] No proxy groups found for TikTok. TikTok rules were skipped.",
   );
   ensureSelectProxyGroup(
     config,
@@ -758,12 +764,6 @@ function main(config, profileName) {
     profileName,
     googleProxyGroup,
     "[clash-verge] No proxy groups found for Google. Google rules were skipped.",
-  );
-  ensureSelectProxyGroup(
-    config,
-    profileName,
-    paypalProxyGroup,
-    "[clash-verge] No proxy groups found for PayPal. PayPal rules were skipped.",
   );
   filterAndSortProxyGroupProxies(config);
   mergeProxyRules(config, profileName);
