@@ -1,0 +1,38 @@
+# NAME: Spotify
+# SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/quantumult-x/spotify.list
+# REFERENCE: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/QuantumultX/Spotify/Spotify.list
+# CROSS-CHECK: https://github.com/v2fly/domain-list-community/blob/master/data/spotify
+# UPDATED: 2026-12-02
+# HOST: 9
+# HOST-SUFFIX: 15
+# USER-AGENT: 1
+# TOTAL: 25
+# 共享 CDN 采用精确主机匹配，保留 Spotify 客户端标识。
+
+HOST,audio4-ak-spotify-com.akamaized.net,proxy
+HOST,cdn-spotify-experiments.conductrics.com,proxy
+HOST,heads-ak-spotify-com.akamaized.net,proxy
+HOST,spotify.com.edgesuite.net,proxy
+HOST,spotify.map.fastly.net,proxy
+HOST,spotify.map.fastlylb.net,proxy
+HOST,audio-ak-spotify-com.akamaized.net,proxy
+HOST,heads4-ak-spotify-com.akamaized.net,proxy
+HOST,spotify.app.link,proxy
+
+HOST-SUFFIX,byspotify.com,proxy
+HOST-SUFFIX,pscdn.co,proxy
+HOST-SUFFIX,scdn.co,proxy
+HOST-SUFFIX,spoti.fi,proxy
+HOST-SUFFIX,spotify-everywhere.com,proxy
+HOST-SUFFIX,spotify.com,proxy
+HOST-SUFFIX,spotify.design,proxy
+HOST-SUFFIX,spotifycdn.com,proxy
+HOST-SUFFIX,spotifycdn.net,proxy
+HOST-SUFFIX,spotifycharts.com,proxy
+HOST-SUFFIX,spotifycodes.com,proxy
+HOST-SUFFIX,spotifyforbrands.com,proxy
+HOST-SUFFIX,spotifyjobs.com,proxy
+HOST-SUFFIX,tospotify.com,proxy
+HOST-SUFFIX,spotify.link,proxy
+
+USER-AGENT,Spotify*,proxy

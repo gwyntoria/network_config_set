@@ -1,0 +1,281 @@
+# NAME: Streaming Media
+# SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/quantumult-x/streaming.list
+# REFERENCE: https://github.com/ddgksf2013/Filter/blob/master/Streaming.list
+# UPDATED: 2026-12-02
+# HOST: 52
+# HOST-KEYWORD: 12
+# HOST-SUFFIX: 111
+# USER-AGENT: 40
+# TOTAL: 215
+
+# (Live)
+# > Twitch
+HOST-SUFFIX,ext-twitch.tv,proxy
+HOST-SUFFIX,jtvnw.net,proxy
+HOST-SUFFIX,ttvnw.net,proxy
+HOST-SUFFIX,twitch.tv,proxy
+HOST-SUFFIX,twitchcdn.net,proxy
+HOST-SUFFIX,twitch-ext.rootonline.de,proxy
+
+# (Music)
+# > Deezer
+USER-AGENT,Deezer*,proxy
+HOST-SUFFIX,deezer.com,proxy
+HOST-SUFFIX,dzcdn.net,proxy
+# > JOOX
+USER-AGENT,JOOX*,proxy
+USER-AGENT,WeMusic*,proxy
+HOST-SUFFIX,joox.com,proxy
+HOST-KEYWORD,jooxweb-api,proxy
+# > KKBOX
+HOST-SUFFIX,kkbox.com,proxy
+HOST-SUFFIX,kkbox.com.tw,proxy
+HOST-SUFFIX,kfs.io,proxy
+# > Pandora
+USER-AGENT,Pandora*,proxy
+HOST-SUFFIX,pandora.com,proxy
+# > SoundCloud
+USER-AGENT,SoundCloud*,proxy
+HOST-SUFFIX,p-cdn.us,proxy
+HOST-SUFFIX,sndcdn.com,proxy
+HOST-SUFFIX,soundcloud.com,proxy
+# > TIDAL
+USER-AGENT,TIDAL*,proxy
+HOST-SUFFIX,tidal.com,proxy
+# > YouTubeMusic
+USER-AGENT,com.google.ios.youtubemusic*,proxy
+USER-AGENT,YouTubeMusic*,proxy
+
+# (Podcast)
+# > Himalaya
+USER-AGENT,Himalaya*,proxy
+HOST-SUFFIX,himalaya.com,proxy
+# > Overcast
+USER-AGENT,Overcast*,proxy
+HOST-SUFFIX,overcast.fm,proxy
+
+# (Video)
+# > AbemaTV
+USER-AGENT,AbemaTV*,proxy
+HOST-SUFFIX,abema.io,proxy
+HOST-SUFFIX,abema.tv,proxy
+HOST-SUFFIX,abema-tv.com,proxy
+HOST-SUFFIX,ameba.jp,proxy
+HOST-SUFFIX,hayabusa.io,proxy
+HOST-SUFFIX,hayabusa.media,proxy
+HOST,api-abematv.bucketeer.jp,proxy
+HOST-KEYWORD,abematv.akamaized.net,proxy
+# > All 4
+USER-AGENT,All4*,proxy
+HOST-SUFFIX,c4assets.com,proxy
+HOST-SUFFIX,channel4.com,proxy
+# > Amazon Prime Video
+USER-AGENT,InstantVideo.US*,proxy
+USER-AGENT,Prime%20Video*,proxy
+HOST-SUFFIX,aiv-cdn.net,proxy
+HOST-SUFFIX,aiv-delivery.net,proxy
+HOST-SUFFIX,amazonvideo.com,proxy
+HOST-SUFFIX,media-amazon.com,proxy
+HOST-SUFFIX,primevideo.com,proxy
+HOST-SUFFIX,pv-cdn.net,proxy
+HOST,atv-ps.amazon.com,proxy
+HOST,fls-na.amazon.com,proxy
+HOST,avodmp4s3ww-a.akamaihd.net,proxy
+HOST,d25xi40x97liuc.cloudfront.net,proxy
+HOST,dmqdd6hw24ucf.cloudfront.net,proxy
+HOST,d22qjgkvxw22r6.cloudfront.net,proxy
+HOST,d1v5ir2lpwr8os.cloudfront.net,proxy
+HOST,d27xxe7juh1us6.cloudfront.net,proxy
+# DOMAIN,www.amazon.com
+HOST-KEYWORD,avoddashs,proxy
+# > Apple Music TV
+HOST,tv.applemusic.com,proxy
+# > Apple TV
+HOST,linear.tv.apple.com,proxy
+HOST,play-edge.itunes.apple.com,proxy
+HOST,uts-api.itunes.apple.com,proxy
+# > Bahamut
+USER-AGENT,Anime*,proxy
+HOST-SUFFIX,bahamut.com.tw,proxy
+HOST-SUFFIX,gamer.com.tw,proxy
+HOST,bahamut.akamaized.net,proxy
+HOST,gamer-cds.cdn.hinet.net,proxy
+HOST,gamer2-cds.cdn.hinet.net,proxy
+# > BBC iPlayer
+USER-AGENT,BBCiPlayer*,proxy
+HOST-SUFFIX,bbc.co.uk,proxy
+HOST-SUFFIX,bbci.co.uk,proxy
+HOST-KEYWORD,bbcfmt,proxy
+HOST-KEYWORD,uk-live,proxy
+# > DAZN
+USER-AGENT,DAZN*,proxy
+HOST-SUFFIX,dazn.com,proxy
+HOST-SUFFIX,dazn-api.com,proxy
+HOST-SUFFIX,dazndn.com,proxy
+HOST-SUFFIX,indazn.com,proxy
+HOST,d151l6v8er5bdm.cloudfront.net,proxy
+HOST-KEYWORD,voddazn,proxy
+# > discovery+
+USER-AGENT,DPlus*,proxy
+USER-AGENT,discovery+*,proxy
+HOST-SUFFIX,disco-api.com,proxy
+HOST-SUFFIX,discoveryplus.co.uk,proxy
+HOST-SUFFIX,discoveryplus.com,proxy
+HOST-SUFFIX,discoveryplus.in,proxy
+HOST-SUFFIX,dnitv.com,proxy
+# DOMAIN,go-prod-vz.akamaized.net
+HOST,x-default-stgec.uplynk.com,proxy
+HOST-KEYWORD,discovery.uplynk.com,proxy
+# > Disney+
+USER-AGENT,Disney+*,proxy
+HOST-SUFFIX,bamgrid.com,proxy
+HOST-SUFFIX,disneyplus.com,proxy
+HOST-SUFFIX,disney-plus.net,proxy
+HOST-SUFFIX,disneystreaming.com,proxy
+HOST-SUFFIX,dssott.com,proxy
+HOST,cdn.registerdisney.go.com,proxy
+# > DMM
+HOST-SUFFIX,dmm.co.jp,proxy
+HOST-SUFFIX,dmm.com,proxy
+HOST-SUFFIX,dmm-extension.com,proxy
+# > encoreTVB
+USER-AGENT,encoreTVB*,proxy
+HOST-SUFFIX,encoretvb.com,proxy
+HOST,edge.api.brightcove.com,proxy
+HOST,bcbolt446c5271-a.akamaihd.net,proxy
+# > Hami Video
+HOST-SUFFIX,ott.hinet.net,proxy
+HOST-SUFFIX,hamivideo.hinet.net,proxy
+HOST,hls-hichannel.cdn.hinet.net,proxy
+HOST-KEYWORD,hamivideo.cdn.hinet.net,proxy
+# > HBO NOW & Max
+USER-AGENT,HBO%20NOW*,proxy
+HOST-SUFFIX,hbo.com,proxy
+HOST-SUFFIX,hbogo.com,proxy
+HOST-SUFFIX,hbonow.com,proxy
+USER-AGENT,HBOMAX*,proxy
+HOST-SUFFIX,hbomax.com,proxy
+HOST-SUFFIX,hbomaxcdn.com,proxy
+# > HBO Asia
+USER-AGENT,HBO%20GO%20PROD*,proxy
+HOST-SUFFIX,hbogoasia.com,proxy
+HOST-SUFFIX,hbogoasia.hk,proxy
+HOST-KEYWORD,.hbogoasia.,proxy
+HOST,44wilhpljf.execute-api.ap-southeast-1.amazonaws.com,proxy
+HOST,bcbolthboa-a.akamaihd.net,proxy
+HOST,cf-images.ap-southeast-1.prod.boltdns.net,proxy
+HOST,dai3fd1oh325y.cloudfront.net,proxy
+HOST,hboasia1-i.akamaihd.net,proxy
+HOST,hboasia2-i.akamaihd.net,proxy
+HOST,hboasia3-i.akamaihd.net,proxy
+HOST,hboasia4-i.akamaihd.net,proxy
+HOST,hboasia5-i.akamaihd.net,proxy
+HOST,hboasialive.akamaized.net,proxy
+HOST,hbogoprod-vod.akamaized.net,proxy
+HOST,hbolb.onwardsmg.com,proxy
+HOST,hbounify-prod.evergent.com,proxy
+HOST,players.brightcove.net,proxy
+HOST,s3-ap-southeast-1.amazonaws.com,proxy
+# > Hulu
+HOST-SUFFIX,hulu.com,proxy
+HOST-SUFFIX,huluim.com,proxy
+HOST-SUFFIX,hulustream.com,proxy
+# > Hulu / フールー
+HOST-SUFFIX,happyon.jp,proxy
+HOST-SUFFIX,hjholdings.jp,proxy
+HOST-SUFFIX,hulu.jp,proxy
+# > ITV
+USER-AGENT,ITV_Player*,proxy
+HOST-SUFFIX,itv.com,proxy
+HOST-SUFFIX,itvstatic.com,proxy
+HOST,itvpnpmobile-a.akamaihd.net,proxy
+# > KKTV
+USER-AGENT,KKTV*,proxy
+USER-AGENT,com.kktv.ios.kktv*,proxy
+HOST-SUFFIX,kktv.com.tw,proxy
+HOST-SUFFIX,kktv.me,proxy
+HOST,kktv-theater.kk.stream,proxy
+HOST,theater-kktv.cdn.hinet.net,proxy
+# > LINE TV
+USER-AGENT,LINE%20TV*,proxy
+HOST-SUFFIX,linetv.tw,proxy
+HOST,d3c7rimkq79yfu.cloudfront.net,proxy
+# > LiTV
+HOST-SUFFIX,litv.tv,proxy
+HOST,litvfreemobile-hichannel.cdn.hinet.net,proxy
+# > My5
+USER-AGENT,My5*,proxy
+HOST-SUFFIX,channel5.com,proxy
+HOST-SUFFIX,my5.tv,proxy
+HOST,d349g9zuie06uo.cloudfront.net,proxy
+# > myTV SUPER
+USER-AGENT,mytv*,proxy
+HOST-SUFFIX,mytvsuper.com,proxy
+HOST-SUFFIX,tvb.com,proxy
+# > Naver TV
+USER-AGENT,Naver%20TV*,proxy
+HOST-SUFFIX,naver.com,proxy
+HOST-SUFFIX,smartmediarep.com,proxy
+# > Netflix
+USER-AGENT,Argo*,proxy
+HOST-SUFFIX,netflix.com,proxy
+HOST-SUFFIX,netflix.net,proxy
+HOST-SUFFIX,nflxext.com,proxy
+HOST-SUFFIX,nflximg.com,proxy
+HOST-SUFFIX,nflximg.net,proxy
+HOST-SUFFIX,nflxso.net,proxy
+HOST-SUFFIX,nflxvideo.net,proxy
+HOST-KEYWORD,netflixdnstest,proxy
+HOST-KEYWORD,apiproxy-device-prod-nlb-,proxy
+HOST-KEYWORD,dualstack.apiproxy-,proxy
+# GEOIP,NETFLIX,no-resolve
+# > niconico
+USER-AGENT,Niconico*,proxy
+HOST-SUFFIX,dmc.nico,proxy
+HOST-SUFFIX,nicovideo.jp,proxy
+HOST-SUFFIX,nimg.jp,proxy
+# > Now E
+HOST-SUFFIX,nowe.com,proxy
+HOST-SUFFIX,nowestatic.com,proxy
+# > Paramount+
+USER-AGENT,PPlus*,proxy
+HOST-SUFFIX,cbsi.com,proxy
+HOST-SUFFIX,cbsaavideo.com,proxy
+HOST-SUFFIX,cbsivideo.com,proxy
+HOST-SUFFIX,paramountplus.com,proxy
+HOST-SUFFIX,pplusstatic.com,proxy
+HOST,cbsi.live.ott.irdeto.com,proxy
+HOST,cbsplaylistserver.aws.syncbak.com,proxy
+HOST,cbsservice.aws.syncbak.com,proxy
+HOST,link.theplatform.com,proxy
+# > PBS
+USER-AGENT,PBS*,proxy
+HOST-SUFFIX,pbs.org,proxy
+# > Peacock
+USER-AGENT,PeacockMobile*,proxy
+HOST-SUFFIX,peacocktv.com,proxy
+# > Pornhub
+HOST-SUFFIX,phncdn.com,proxy
+HOST-SUFFIX,phprcdn.com,proxy
+HOST-SUFFIX,pornhub.com,proxy
+HOST-SUFFIX,pornhubpremium.com,proxy
+# > 台湾好
+USER-AGENT,TaiwanGood*,proxy
+HOST-SUFFIX,skyking.com.tw,proxy
+HOST,hamifans.emome.net,proxy
+# > TVer
+USER-AGENT,TVer-Release*,proxy
+HOST-SUFFIX,tver.jp,proxy
+# edge.api.brightcove.com 也供 TVer 使用，已在 encoreTVB 分组列出。
+# > ViuTV
+USER-AGENT,Viu*,proxy
+HOST-SUFFIX,viu.com,proxy
+HOST-SUFFIX,viu.tv,proxy
+HOST,api.viu.now.com,proxy
+HOST,d1k2us671qcoau.cloudfront.net,proxy
+HOST,d2anahhhmp1ffz.cloudfront.net,proxy
+HOST,dfp6rglgjqszk.cloudfront.net,proxy
+# > WeTV
+USER-AGENT,WeTV*,proxy
+HOST-SUFFIX,wetv.vip,proxy
+HOST-SUFFIX,wetvinfo.com,proxy

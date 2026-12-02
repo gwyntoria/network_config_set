@@ -1,0 +1,68 @@
+# NAME: BiliBili
+# SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/quantumult-x/bilibili.list
+# REFERENCE: https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/QuantumultX/BiliBili/BiliBili.list
+# CROSS-CHECK: https://github.com/v2fly/domain-list-community/blob/master/data/bilibili
+# UPDATED: 2026-12-02
+# HOST: 6
+# HOST-SUFFIX: 47
+# USER-AGENT: 2
+# TOTAL: 55
+
+# 国际站代理，共用 API 域下的国际站端点优先匹配。
+HOST,apm-misaka.biliapi.net,proxy
+HOST,p-bstarstatic.akamaized.net,proxy
+HOST,p.bstarstatic.com,proxy
+HOST,upos-bstar-mirrorakam.akamaized.net,proxy
+HOST,upos-bstar1-mirrorakam.akamaized.net,proxy
+HOST,upos-hz-mirrorakam.akamaized.net,proxy
+HOST-SUFFIX,bilibili.tv,proxy
+HOST-SUFFIX,biliintl.com,proxy
+HOST-SUFFIX,dreamcast.hk,proxy
+USER-AGENT,bili-inter*,proxy
+
+# 国内站及相关服务直连。
+HOST-SUFFIX,acg.tv,direct
+HOST-SUFFIX,acgvideo.com,direct
+HOST-SUFFIX,animetamashi.cn,direct
+HOST-SUFFIX,animetamashi.com,direct
+HOST-SUFFIX,anitama.cn,direct
+HOST-SUFFIX,anitama.net,direct
+HOST-SUFFIX,b23.tv,direct
+HOST-SUFFIX,bigfun.cn,direct
+HOST-SUFFIX,bigfunapp.cn,direct
+HOST-SUFFIX,bili22.cn,direct
+HOST-SUFFIX,bili2233.cn,direct
+HOST-SUFFIX,bili23.cn,direct
+HOST-SUFFIX,bili33.cn,direct
+HOST-SUFFIX,biliapi.com,direct
+HOST-SUFFIX,biliapi.net,direct
+HOST-SUFFIX,bilibili.cc,direct
+HOST-SUFFIX,bilibili.cn,direct
+HOST-SUFFIX,bilibili.com,direct
+HOST-SUFFIX,bilibili.net,direct
+HOST-SUFFIX,bilibiligame.cn,direct
+HOST-SUFFIX,bilibiligame.co,direct
+HOST-SUFFIX,bilibiligame.net,direct
+HOST-SUFFIX,bilibilipay.cn,direct
+HOST-SUFFIX,bilibilipay.com,direct
+HOST-SUFFIX,bilicdn1.com,direct
+HOST-SUFFIX,bilicdn2.com,direct
+HOST-SUFFIX,bilicdn3.com,direct
+HOST-SUFFIX,bilicdn4.com,direct
+HOST-SUFFIX,bilicdn5.com,direct
+HOST-SUFFIX,bilicomics.com,direct
+HOST-SUFFIX,biligame.co,direct
+HOST-SUFFIX,biligame.com,direct
+HOST-SUFFIX,biligame.net,direct
+HOST-SUFFIX,biligo.com,direct
+HOST-SUFFIX,biliimg.com,direct
+HOST-SUFFIX,bilivideo.cn,direct
+HOST-SUFFIX,bilivideo.com,direct
+HOST-SUFFIX,bilivideo.net,direct
+HOST-SUFFIX,hdslb.com,direct
+HOST-SUFFIX,hdslb.org,direct
+HOST-SUFFIX,im9.com,direct
+HOST-SUFFIX,maoercdn.com,direct
+HOST-SUFFIX,mincdn.com,direct
+HOST-SUFFIX,yo9.com,direct
+USER-AGENT,Bilibili*,direct
