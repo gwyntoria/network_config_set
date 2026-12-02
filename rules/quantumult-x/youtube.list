@@ -1,5 +1,4 @@
 # NAME: YouTube
-# POLICY: proxy
 # SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/quantumult-x/youtube.list
 # REFERENCE: https://github.com/gwyntoria/network_config_set/blob/main/rules/clash/youtube.yaml
 # UPDATED: 2026-12-01

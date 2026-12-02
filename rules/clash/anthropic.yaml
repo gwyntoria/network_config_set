@@ -1,5 +1,4 @@
 # NAME: Anthropic / Claude
-# POLICY: proxy
 # SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/anthropic.yaml
 # REFERENCE: https://code.claude.com/docs/en/network-config#network-access-requirements
 # REFERENCE: https://code.claude.com/docs/en/desktop#network-access-requirements

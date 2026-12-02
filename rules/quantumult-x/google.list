@@ -1,5 +1,4 @@
 # NAME: Google
-# POLICY: proxy
 # SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/quantumult-x/google.list
 # REFERENCE: https://www.google.com/supported_domains
 # REFERENCE: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.list
