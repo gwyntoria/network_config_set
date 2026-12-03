@@ -191,7 +191,7 @@ const aiRuleProviderNames = ["OpenAI", "Anthropic"];
 const paypalRuleProviderNames = ["PayPal"];
 const tiktokRuleProviderNames = ["TikTok"];
 const youtubeRuleProviderNames = ["YouTube"];
-const googleServiceRuleProviderNames = ["Gemini"];
+const googleServiceRuleProviderNames = ["Gemini", "Google"];
 
 // ************************** 以上内容可自定义 *********************************
 
@@ -330,21 +330,14 @@ function mergeProxyRules(config, profileName) {
   }
 
   config.rules = uniqueRules(
-    buildDirectRuleProviderRules()
-      .concat(buildRejectRules())
+    buildRejectRules()
+      .concat(buildDirectRuleProviderRules())
+      .concat(buildProxyRuleProviderRules(proxyPolicy))
       .concat(buildAiProxyRules(config))
       .concat(buildPayPalProxyRules(config))
       .concat(buildTikTokProxyRules(config))
       .concat(buildYouTubeProxyRules(config))
       .concat(buildGoogleServiceProxyRules(config))
-      .concat(buildProxyRuleProviderRules(proxyPolicy))
-      .concat(
-        buildProxyGroupRuleProviderRules(
-          config,
-          ["Google"],
-          googleProxyGroup.name,
-        ),
-      )
       .concat(oldRules),
   );
 }
