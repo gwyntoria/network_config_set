@@ -15,24 +15,14 @@
  * - excludedProxyNameRules：订阅节点黑名单，匹配方式同上；命中后一定移除。空数组表示不排除任何节点。
  * - includedProxyNameRules：订阅节点白名单，匹配方式同上；非空时只保留命中的订阅节点，空数组表示不限制。当前保留香港、美国、日本、韩国和英国节点，黑名单优先于白名单。
  * - regionProxyGroups：美国、日本节点专用代理组，只包含对应地区的订阅节点，手动选择节点。
- * - aiProxyGroup：AI 专用代理组，在当前 profile 的普通代理组和 US、JP 之间手动选择。
- * - aiRuleProviderNames：使用 AI 代理组的 rule-provider 名称。
+ * - openaiProxyGroup：AI 专用代理组，在当前 profile 的普通代理组和 US、JP 之间手动选择。
+ * - geminiProxyGroup：Gemini 专用代理组，选项与 AI 代理组相同。
  * - tiktokProxyGroup：TikTok 专用代理组，选项与 AI 代理组相同。
- * - tiktokRuleProviderNames：强制使用 TikTok 代理组的 rule-provider 名称。
  * - youtubeProxyGroup：YouTube 专用代理组，选项与 AI 代理组相同。
- * - youtubeRuleProviderNames：强制使用 YouTube 代理组的 rule-provider 名称。
- * - googleProxyGroup：Gemini 和 Google 共用的代理组，选项与 AI 代理组相同。
- * - googleServiceRuleProviderNames：优先于通用 Google 规则匹配的 Google 服务规则集。
+ * - googleProxyGroup：Google 专用代理组，选项与 AI 代理组相同。
  * - paypalProxyGroup：PayPal 专用代理组，选项与 AI 代理组相同。
- * - paypalRuleProviderNames：强制使用 PayPal 代理组的 rule-provider 名称。
- * - rejectRuleProviderNames：使用 REJECT 策略的 rule-provider 名称。
- * - directRuleProviderNames：使用 DIRECT 策略的 rule-provider 名称。
- * - proxyRuleProviderNames：使用当前 profile 代理策略的 rule-provider 名称。
- *
- * 规则顺序为 directRuleProviderNames、rejectRuleProviderNames、
- * aiRuleProviderNames、tiktokRuleProviderNames、youtubeRuleProviderNames、
- * googleServiceRuleProviderNames、paypalRuleProviderNames、
- * proxyRuleProviderNames、通用 Google 规则、订阅原规则，
+ * - selectProxyGroups：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
+ * - ruleProviderRules：rule-provider 的匹配顺序与目标策略（支持固定策略 policy、当前 profile 主代理组 useMainPolicy 或自定义策略组 group）。
  * Mihomo 按首条匹配规则执行。脚本只筛选和排序代理组中的真实订阅节点引用，不删除 config.proxies 中的节点定义，
  * 外部节点由内核按脚本生成的 filter 筛选，来源前缀不参与节点名称匹配。
  * DIRECT、REJECT 以及其他代理组引用会保留在原位置。上述列表中的 name 仅用于标注，
@@ -153,8 +143,14 @@ const regionProxyGroups = [
   },
 ];
 
-const aiProxyGroup = {
+const openaiProxyGroup = {
   name: "🤖 AI",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/ChatGPT.png`,
+};
+
+const geminiProxyGroup = {
+  name: "✨ Gemini",
   type: "select",
   icon: `${proxyGroupIconBaseUrl}/AI.png`,
 };
@@ -183,84 +179,59 @@ const paypalProxyGroup = {
   icon: `${proxyGroupIconBaseUrl}/PayPal.png`,
 };
 
-// 为规则集（Ruleset）选定策略组（Proxy Group）
-const rejectRuleProviderNames = ["AD"];
-const directRuleProviderNames = ["GameDirect"];
-const proxyRuleProviderNames = ["GameProxy"];
-const aiRuleProviderNames = ["OpenAI", "Anthropic"];
-const paypalRuleProviderNames = ["PayPal"];
-const tiktokRuleProviderNames = ["TikTok"];
-const youtubeRuleProviderNames = ["YouTube"];
-const googleServiceRuleProviderNames = ["Gemini", "Google"];
+// 手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
+const selectProxyGroups = [
+  paypalProxyGroup,
+  tiktokProxyGroup,
+  youtubeProxyGroup,
+  openaiProxyGroup,
+  geminiProxyGroup,
+  googleProxyGroup,
+];
+
+// 规则集（Ruleset）匹配顺序与目标策略，Mihomo 按首条命中执行（与策略组显示顺序相互独立）。
+// 目标支持三选一：policy（固定策略）、useMainPolicy（当前主代理组）、group（自定义策略组）。
+const ruleProviderRules = [
+  { policy: "REJECT", providerNames: ["AD"] },
+  { policy: "DIRECT", providerNames: ["GameDirect"] },
+  { useMainPolicy: true, providerNames: ["GameProxy"] },
+  { group: openaiProxyGroup, providerNames: ["OpenAI", "Anthropic"] },
+  { group: geminiProxyGroup, providerNames: ["Gemini"] },
+  { group: paypalProxyGroup, providerNames: ["PayPal"] },
+  { group: tiktokProxyGroup, providerNames: ["TikTok"] },
+  { group: youtubeProxyGroup, providerNames: ["YouTube"] },
+  { group: googleProxyGroup, providerNames: ["Google"] },
+];
 
 // ************************** 以上内容可自定义 *********************************
 
-function buildProxyGroupRuleProviderRules(config, providerNames, groupName) {
-  if (!getProxyGroupNames(config).includes(groupName)) return [];
+function buildRuleProviderRules(config, proxyPolicy) {
+  const groupNames = new Set(getProxyGroupNames(config));
+  const rules = [];
 
-  return providerNames.map(
-    (providerName) => `RULE-SET,${providerName},${groupName}`,
-  );
-}
+  for (const entry of ruleProviderRules) {
+    const providerNames = Array.isArray(entry.providerNames)
+      ? entry.providerNames
+      : [];
+    if (providerNames.length === 0) continue;
 
-function buildAiProxyRules(config) {
-  return buildProxyGroupRuleProviderRules(
-    config,
-    aiRuleProviderNames,
-    aiProxyGroup.name,
-  );
-}
+    let target = null;
+    if (entry.policy) {
+      target = entry.policy;
+    } else if (entry.useMainPolicy) {
+      target = proxyPolicy;
+    } else if (entry.group && groupNames.has(entry.group.name)) {
+      target = entry.group.name;
+    }
 
-function buildTikTokProxyRules(config) {
-  return buildProxyGroupRuleProviderRules(
-    config,
-    tiktokRuleProviderNames,
-    tiktokProxyGroup.name,
-  );
-}
+    if (!target) continue;
 
-function buildYouTubeProxyRules(config) {
-  return buildProxyGroupRuleProviderRules(
-    config,
-    youtubeRuleProviderNames,
-    youtubeProxyGroup.name,
-  );
-}
+    for (const providerName of providerNames) {
+      rules.push(`RULE-SET,${providerName},${target}`);
+    }
+  }
 
-function buildGoogleServiceProxyRules(config) {
-  return buildProxyGroupRuleProviderRules(
-    config,
-    googleServiceRuleProviderNames,
-    googleProxyGroup.name,
-  );
-}
-
-function buildPayPalProxyRules(config) {
-  return buildProxyGroupRuleProviderRules(
-    config,
-    paypalRuleProviderNames,
-    paypalProxyGroup.name,
-  );
-}
-
-function buildRejectRules() {
-  return rejectRuleProviderNames.map(
-    (providerName) => `RULE-SET,${providerName},REJECT`,
-  );
-}
-
-function buildDirectRuleProviderRules() {
-  return directRuleProviderNames.map(
-    (providerName) => `RULE-SET,${providerName},DIRECT`,
-  );
-}
-
-function buildProxyRuleProviderRules(proxyPolicy) {
-  if (!proxyPolicy) return [];
-
-  return proxyRuleProviderNames.map(
-    (providerName) => `RULE-SET,${providerName},${proxyPolicy}`,
-  );
+  return rules;
 }
 
 function uniqueRules(rules) {
@@ -330,15 +301,7 @@ function mergeProxyRules(config, profileName) {
   }
 
   config.rules = uniqueRules(
-    buildRejectRules()
-      .concat(buildDirectRuleProviderRules())
-      .concat(buildProxyRuleProviderRules(proxyPolicy))
-      .concat(buildAiProxyRules(config))
-      .concat(buildPayPalProxyRules(config))
-      .concat(buildTikTokProxyRules(config))
-      .concat(buildYouTubeProxyRules(config))
-      .concat(buildGoogleServiceProxyRules(config))
-      .concat(oldRules),
+    buildRuleProviderRules(config, proxyPolicy).concat(oldRules),
   );
 }
 
@@ -622,7 +585,7 @@ function getManagedProxyGroupProxies(config, profileName, groupName) {
   );
 }
 
-function ensureSelectProxyGroup(config, profileName, definition, warnMessage) {
+function ensureSelectProxyGroup(config, profileName, definition) {
   const groups = getProxyGroups(config);
   const oldGroup = groups.find(
     (group) => group && group.name === definition.name,
@@ -637,7 +600,9 @@ function ensureSelectProxyGroup(config, profileName, definition, warnMessage) {
     config["proxy-groups"] = groups.filter(
       (group) => !group || group.name !== definition.name,
     );
-    console.warn(warnMessage);
+    console.warn(
+      `[clash-verge] No proxy groups found for ${definition.name}. ${definition.name} rules were skipped.`,
+    );
     return;
   }
 
@@ -748,36 +713,9 @@ function main(config, profileName) {
   const providerNames = prepareProxyProviders(config);
   attachProxyProviders(config, profileName, providerNames);
   ensureRegionProxyGroups(config, providerNames);
-  ensureSelectProxyGroup(
-    config,
-    profileName,
-    aiProxyGroup,
-    "[clash-verge] No proxy groups found for AI. AI rules were skipped.",
-  );
-  ensureSelectProxyGroup(
-    config,
-    profileName,
-    paypalProxyGroup,
-    "[clash-verge] No proxy groups found for PayPal. PayPal rules were skipped.",
-  );
-  ensureSelectProxyGroup(
-    config,
-    profileName,
-    tiktokProxyGroup,
-    "[clash-verge] No proxy groups found for TikTok. TikTok rules were skipped.",
-  );
-  ensureSelectProxyGroup(
-    config,
-    profileName,
-    youtubeProxyGroup,
-    "[clash-verge] No proxy groups found for YouTube. YouTube rules were skipped.",
-  );
-  ensureSelectProxyGroup(
-    config,
-    profileName,
-    googleProxyGroup,
-    "[clash-verge] No proxy groups found for Google. Google rules were skipped.",
-  );
+  for (const groupDefinition of selectProxyGroups) {
+    ensureSelectProxyGroup(config, profileName, groupDefinition);
+  }
   filterAndSortProxyGroupProxies(config);
   mergeProxyRules(config, profileName);
   return config;
