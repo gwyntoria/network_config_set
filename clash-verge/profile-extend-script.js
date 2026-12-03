@@ -142,12 +142,12 @@ const proxyGroupIconBaseUrl =
 // 地区手动选择组：regionId 对应 proxyRegions 中的 id，只包含该地区的真实订阅节点。
 const regionProxyGroups = [
   {
-    name: "🇺🇸 US",
+    name: "🗽 US",
     regionId: "US",
     icon: `${proxyGroupIconBaseUrl}/United_States.png`,
   },
   {
-    name: "🇯🇵 JP",
+    name: "🗼 JP",
     regionId: "JP",
     icon: `${proxyGroupIconBaseUrl}/Japan.png`,
   },

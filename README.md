@@ -103,9 +103,9 @@ clash verge rev 的执行顺序为：全局扩展配置 → 全局扩展脚本 �
 - `excludedProxyNameRules`：节点名称黑名单。
 - `includedProxyNameRules`：节点名称白名单。非空时只保留命中的订阅节点；黑名单优先，空数组表示不限制。
 - `aiRuleProviderNames`：OpenAI 和 Anthropic 使用 `🤖 AI`。
-- `youtubeProxyGroup`：YouTube 规则使用 `📺 YouTube`，可选择当前主代理组及可用的 `🇺🇸 US`、`🇯🇵 JP`。
-- `googleProxyGroup`：Gemini 和通用 Google 规则共用 `🌐 Google`，可选择当前主代理组及可用的 `🇺🇸 US`、`🇯🇵 JP`。
-- `paypalProxyGroup`：PayPal 规则使用 `💳 PayPal`，可选择当前主代理组及可用的 `🇺🇸 US`、`🇯🇵 JP`。
+- `youtubeProxyGroup`：YouTube 规则使用 `📺 YouTube`，可选择当前主代理组及可用的 `🗽 US`、`🗼 JP`。
+- `googleProxyGroup`：Gemini 和通用 Google 规则共用 `🌐 Google`，可选择当前主代理组及可用的 `🗽 US`、`🗼 JP`。
+- `paypalProxyGroup`：PayPal 规则使用 `💳 PayPal`，可选择当前主代理组及可用的 `🗽 US`、`🗼 JP`。
 - `tiktokRuleProviderNames`、`youtubeRuleProviderNames`、`paypalRuleProviderNames`、`rejectRuleProviderNames`、`directRuleProviderNames` 与 `proxyRuleProviderNames`：对应 provider 的分流策略。
 
 脚本插入规则时采用以下顺序：
