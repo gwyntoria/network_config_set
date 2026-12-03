@@ -92,7 +92,7 @@ const proxyRegions = [
   },
 ];
 
-// 从 proxy groups 里移除不需要的节点。
+// 从节点列表里移除不需要的节点。
 const excludedProxyNameRules = [
   {
     name: "IPv6",
@@ -100,7 +100,7 @@ const excludedProxyNameRules = [
   },
 ];
 
-// 从 proxy groups 里只保留白名单命中的订阅节点（不删除 config.proxies）。
+// 节点列表里只保留白名单命中的订阅节点（不删除 config.proxies）。
 // 空数组表示不启用；黑名单与白名单同时命中时，按黑名单移除。
 const includedProxyNameRules = [
   {
@@ -135,6 +135,7 @@ const includedProxyNameRules = [
   },
 ];
 
+// 自定义策略组（Proxy Group）
 const proxyGroupIconBaseUrl =
   "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color";
 
@@ -182,6 +183,7 @@ const paypalProxyGroup = {
   icon: `${proxyGroupIconBaseUrl}/PayPal.png`,
 };
 
+// 为规则集（Ruleset）选定策略组（Proxy Group）
 const rejectRuleProviderNames = ["AD"];
 const directRuleProviderNames = ["GameDirect"];
 const proxyRuleProviderNames = ["GameProxy"];
@@ -190,6 +192,8 @@ const paypalRuleProviderNames = ["PayPal"];
 const tiktokRuleProviderNames = ["TikTok"];
 const youtubeRuleProviderNames = ["YouTube"];
 const googleServiceRuleProviderNames = ["Gemini"];
+
+// ************************** 以上内容可自定义 *********************************
 
 function buildProxyGroupRuleProviderRules(config, providerNames, groupName) {
   if (!getProxyGroupNames(config).includes(groupName)) return [];
