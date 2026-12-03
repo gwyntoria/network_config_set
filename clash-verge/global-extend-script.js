@@ -31,7 +31,19 @@ const dnsOverrides = {
   "proxy-server-nameserver": [
     "https://223.5.5.5/dns-query",
     "https://223.6.6.6/dns-query",
+    "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
+    "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
   ],
+  "nameserver-policy": {
+    "sakura.node": [
+      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
+      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
+    ],
+    "8y0bl8ju.sakura.node": [
+      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
+      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
+    ],
+  },
   "fallback": [
     "https://223.5.5.5/dns-query",
     "https://223.6.6.6/dns-query",
@@ -62,7 +74,9 @@ function applyQuicSniffing(config) {
       QUIC: {
         "override-destination": false,
         ...quic,
-        ports: ports.some((port) => String(port) === "443") ? ports : [...ports, 443],
+        ports: ports.some((port) => String(port) === "443")
+          ? ports
+          : [...ports, 443],
       },
     },
   };
