@@ -11,9 +11,10 @@
  *
  * - profilePolicyMap：profile 名称到代理组名称的精确映射。
  * - proxyPolicyCandidates：映射未命中时使用的代理组候选名称，越靠前越优先。
- * - proxyRegions：订阅节点的地区排序定义，越靠前排序优先级越高；未匹配的节点按原顺序排在后面，不按地区筛选。keywords 使用不区分大小写的子串匹配，codes 只匹配两侧不紧邻英文字母的地区代码。
- * - excludedProxyNameRules：订阅节点黑名单，匹配方式同上；命中后一定移除。空数组表示不排除任何节点。
- * - includedProxyNameRules：订阅节点白名单，匹配方式同上；非空时只保留命中的订阅节点，空数组表示不限制。当前保留香港、美国、日本、韩国和英国节点，黑名单优先于白名单。
+ * - proxyRegionMap：地区匹配规则映射（ID -> { name, keywords, codes }），供 proxyRegions、excludedProxyNameRules、includedProxyNameRules 按 ID 引用。keywords 使用不区分大小写的子串匹配，codes 只匹配两侧不紧邻英文字母的地区代码。
+ * - proxyRegions：订阅节点的地区排序定义，按地区 ID 排列，越靠前排序优先级越高；未匹配的节点按原顺序排在后面，不按地区筛选。
+ * - excludedProxyNameRules：订阅节点黑名单，支持填写地区 ID 或自定义匹配规则对象；命中后一定移除。空数组表示不排除任何节点。
+ * - includedProxyNameRules：订阅节点白名单，支持填写地区 ID 或自定义匹配规则对象；非空时只保留命中的订阅节点，空数组表示不限制。黑名单优先于白名单。
  * - regionProxyGroups：美国、日本节点专用代理组，只包含对应地区的订阅节点，手动选择节点。
  * - openaiProxyGroup：AI 专用代理组，在当前 profile 的普通代理组和 US、JP 之间手动选择。
  * - geminiProxyGroup：Gemini 专用代理组，选项与 AI 代理组相同。
@@ -48,88 +49,94 @@ const proxyPolicyCandidates = [
   "手动切换",
 ];
 
-// 节点只归入第一个命中的地区；数组顺序同时决定 proxy group 中的地区优先级。
-const proxyRegions = [
-  {
-    id: "HK",
+// 地区定义（ID -> 匹配规则），供 proxyRegions、excludedProxyNameRules、includedProxyNameRules 按 ID 引用。
+const proxyRegionMap = {
+  HK: {
     name: "香港",
-    keywords: ["香港", "Hong Kong", "🇭🇰"],
+    keywords: ["香港", "Hong Kong", "HK", "🇭🇰"],
     codes: ["HK"],
   },
-  {
-    id: "US",
+  TW: {
+    name: "台湾",
+    keywords: ["台湾", "台北", "台南", "高雄", "TW", "Taiwan"],
+    codes: ["TW"],
+  },
+  US: {
     name: "美国",
-    keywords: ["美国", "美國", "United States", "America", "🇺🇸"],
+    keywords: [
+      "美国",
+      "美國",
+      "洛杉矶",
+      "圣何塞",
+      "西雅图",
+      "纽约",
+      "硅谷",
+      "United States",
+      "US",
+      "USA",
+      "America",
+      "🇺🇸",
+    ],
     codes: ["US", "USA"],
   },
-  {
-    id: "JP",
+  JP: {
     name: "日本",
-    keywords: ["日本", "Japan", "Tokyo", "Osaka", "🇯🇵"],
+    keywords: ["日本", "东京", "大阪", "Japan", "Tokyo", "Osaka", "🇯🇵"],
     codes: ["JP"],
   },
-  {
-    id: "KR",
+  KR: {
     name: "韩国",
-    keywords: ["韩国", "韓國", "South Korea", "Korea", "Seoul", "🇰🇷"],
+    keywords: [
+      "韩国",
+      "韓國",
+      "首尔",
+      "釜山",
+      "South Korea",
+      "Korea",
+      "Seoul",
+      "🇰🇷",
+    ],
     codes: ["KR"],
   },
-  {
-    id: "SG",
+  SG: {
     name: "新加坡",
     keywords: ["新加坡", "Singapore", "狮城", "🇸🇬"],
     codes: ["SG"],
   },
-];
-
-// 从节点列表里移除不需要的节点。
-const excludedProxyNameRules = [
-  {
+  UK: {
+    name: "英国",
+    keywords: [
+      "英国",
+      "伦敦",
+      "英國",
+      "United Kingdom",
+      "Britain",
+      "London",
+      "🇬🇧",
+    ],
+    codes: ["UK"],
+  },
+  V6: {
     name: "IPv6",
     keywords: ["ipv6"],
   },
-];
+};
 
-// 节点列表里只保留白名单命中的订阅节点（不删除 config.proxies）。
+// 节点只归入第一个命中的地区；数组顺序（填写 proxyRegionMap 中的 ID）同时决定 proxy group 中的地区优先级。
+const proxyRegions = ["JP", "US"];
+
+// 从节点列表里移除不需要的节点，支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
+const excludedProxyNameRules = ["V6"];
+
+// 节点列表里只保留白名单命中的订阅节点（不删除 config.proxies），支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
 // 空数组表示不启用；黑名单与白名单同时命中时，按黑名单移除。
-const includedProxyNameRules = [
-  {
-    name: "香港",
-    keywords: ["香港", "Hong Kong", "🇭🇰"],
-    codes: ["HK"],
-  },
-  {
-    name: "美国",
-    keywords: ["美国", "美國", "United States", "America", "🇺🇸"],
-    codes: ["US", "USA"],
-  },
-  {
-    name: "日本",
-    keywords: ["日本", "Japan", "Tokyo", "Osaka", "🇯🇵"],
-    codes: ["JP"],
-  },
-  {
-    name: "韩国",
-    keywords: ["韩国", "韓國", "Korea", "Seoul", "🇰🇷"],
-    codes: ["KR"],
-  },
-  {
-    name: "新加坡",
-    keywords: ["新加坡", "Singapore", "狮城", "🇸🇬"],
-    codes: ["SG"],
-  },
-  {
-    name: "英国",
-    keywords: ["英国", "英國", "United Kingdom", "Britain", "London", "🇬🇧"],
-    codes: ["UK"],
-  },
-];
+const includedProxyNameRules = ["JP", "US", "KR", "HK", "SG", "UK"];
 
 // 自定义策略组（Proxy Group）
 const proxyGroupIconBaseUrl =
   "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color";
 
-// 地区手动选择组：regionId 对应 proxyRegions 中的 id，只包含该地区的真实订阅节点。
+// 地区手动选择组：regionId 对应 proxyRegions 中的地区 ID，只包含该地区的真实订阅节点。
 const regionProxyGroups = [
   {
     name: "🗽 US",
@@ -144,7 +151,7 @@ const regionProxyGroups = [
 ];
 
 const openaiProxyGroup = {
-  name: "🤖 AI",
+  name: "🔮 AI",
   type: "select",
   icon: `${proxyGroupIconBaseUrl}/ChatGPT.png`,
 };
@@ -204,6 +211,63 @@ const ruleProviderRules = [
 ];
 
 // ************************** 以上内容可自定义 *********************************
+
+function resolveProxyNameRule(entry, listName) {
+  if (typeof entry === "string") {
+    const region = Object.prototype.hasOwnProperty.call(proxyRegionMap, entry)
+      ? proxyRegionMap[entry]
+      : null;
+    if (!region || typeof region !== "object") {
+      console.warn(
+        `[clash-verge] Unknown region ID "${entry}" in ${listName}.`,
+      );
+      return null;
+    }
+
+    return { ...region, id: entry };
+  }
+
+  if (entry && typeof entry === "object") {
+    return entry;
+  }
+
+  return null;
+}
+
+function resolveProxyNameRules(entries, listName) {
+  if (!Array.isArray(entries)) return [];
+
+  return entries
+    .map((entry) => resolveProxyNameRule(entry, listName))
+    .filter(Boolean);
+}
+
+function resolveProxyRegions() {
+  if (!Array.isArray(proxyRegions)) return [];
+
+  const seen = new Set();
+  const resolved = [];
+
+  for (const entry of proxyRegions) {
+    const region = resolveProxyNameRule(entry, "proxyRegions");
+    if (!region) continue;
+    if (region.id && seen.has(region.id)) continue;
+    if (region.id) seen.add(region.id);
+    resolved.push(region);
+  }
+
+  return resolved;
+}
+
+const resolvedProxyRegions = resolveProxyRegions();
+const resolvedExcludedProxyNameRules = resolveProxyNameRules(
+  excludedProxyNameRules,
+  "excludedProxyNameRules",
+);
+const resolvedIncludedProxyNameRules = resolveProxyNameRules(
+  includedProxyNameRules,
+  "includedProxyNameRules",
+);
 
 function buildRuleProviderRules(config, proxyPolicy) {
   const groupNames = new Set(getProxyGroupNames(config));
@@ -311,9 +375,9 @@ function getProxyName(proxy) {
 
 function getProxyRegionRank(proxyName) {
   const region = getProxyRegion(proxyName);
-  if (region) return proxyRegions.indexOf(region);
+  if (region) return resolvedProxyRegions.indexOf(region);
 
-  return proxyRegions.length;
+  return resolvedProxyRegions.length;
 }
 
 function hasProxyCode(proxyName, code) {
@@ -353,15 +417,16 @@ function getProxyRegion(proxyName) {
   if (typeof proxyName !== "string") return null;
 
   return (
-    proxyRegions.find((region) => matchesProxyNameRule(proxyName, region)) ||
-    null
+    resolvedProxyRegions.find((region) =>
+      matchesProxyNameRule(proxyName, region),
+    ) || null
   );
 }
 
 function shouldExcludeProxyName(proxyName) {
   if (typeof proxyName !== "string") return false;
 
-  return excludedProxyNameRules.some((rule) => {
+  return resolvedExcludedProxyNameRules.some((rule) => {
     return matchesProxyNameRule(proxyName, rule);
   });
 }
@@ -370,7 +435,7 @@ function shouldIncludeProxyName(proxyName) {
   if (typeof proxyName !== "string") return false;
   if (includedProxyNameRules.length === 0) return true;
 
-  return includedProxyNameRules.some((rule) => {
+  return resolvedIncludedProxyNameRules.some((rule) => {
     return matchesProxyNameRule(proxyName, rule);
   });
 }
@@ -452,18 +517,24 @@ function buildProviderFilter(config, providerNames, regionId) {
     .join("|");
   let pattern = `(?i)^(?:${prefixPattern})`;
   if (includedProxyNameRules.length > 0) {
-    pattern += `(?=${buildProxyNameRulePattern(includedProxyNameRules)})`;
+    pattern += `(?=${buildProxyNameRulePattern(resolvedIncludedProxyNameRules)})`;
   }
-  if (excludedProxyNameRules.length > 0) {
-    pattern += `(?!${buildProxyNameRulePattern(excludedProxyNameRules)})`;
+  if (resolvedExcludedProxyNameRules.length > 0) {
+    pattern += `(?!${buildProxyNameRulePattern(resolvedExcludedProxyNameRules)})`;
   }
   if (regionId) {
-    const regionIndex = proxyRegions.findIndex(
+    const regionIndex = resolvedProxyRegions.findIndex(
       (region) => region.id === regionId,
     );
-    pattern += `(?=${buildProxyNameRulePattern([proxyRegions[regionIndex]])})`;
+    if (regionIndex === -1) {
+      console.warn(
+        `[clash-verge] Region ID "${regionId}" is not in proxyRegions. Provider filter will match no nodes.`,
+      );
+      return "(?!)";
+    }
+    pattern += `(?=${buildProxyNameRulePattern([resolvedProxyRegions[regionIndex]])})`;
     if (regionIndex > 0) {
-      pattern += `(?!${buildProxyNameRulePattern(proxyRegions.slice(0, regionIndex))})`;
+      pattern += `(?!${buildProxyNameRulePattern(resolvedProxyRegions.slice(0, regionIndex))})`;
     }
   }
   return `${pattern}[\\s\\S]*$`;
@@ -687,7 +758,7 @@ function filterAndSortProxyGroupProxies(config) {
         rank:
           typeof proxyName === "string"
             ? getProxyRegionRank(proxyName)
-            : proxyRegions.length,
+            : resolvedProxyRegions.length,
       }))
       .filter((item) => proxyNames.has(item.proxyName))
       .sort(compareProxyRegion)

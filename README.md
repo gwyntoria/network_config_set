@@ -98,10 +98,11 @@ clash verge rev 的执行顺序为：全局扩展配置 → 全局扩展脚本 �
 
 - `profilePolicyMap`：profile 名称与代理组名称的对应关系。
 - `proxyPolicyCandidates`：profile 未命中时的代理组候选名称。
-- `proxyRegions`：地区识别和排列顺序，匹配的节点优先排列，其余节点保留原有顺序。
-- `regionProxyGroups`：地区策略组定义，`regionId` 对应 `proxyRegions` 中的地区 id，`name` 可带 emoji。
-- `excludedProxyNameRules`：节点名称黑名单。
-- `includedProxyNameRules`：节点名称白名单。非空时只保留命中的订阅节点；黑名单优先，空数组表示不限制。
+- `proxyRegionMap`：地区定义映射（ID -> `{ name, keywords, codes }`），统一维护各地区匹配规则。
+- `proxyRegions`：地区识别和排列顺序（填写 `proxyRegionMap` 中的地区 ID），匹配的节点优先排列，其余节点保留原有顺序。
+- `regionProxyGroups`：地区策略组定义，`regionId` 对应 `proxyRegions` 中的地区 ID，`name` 可带 emoji。
+- `excludedProxyNameRules`：节点名称黑名单，支持填写地区 ID 或自定义匹配规则对象。
+- `includedProxyNameRules`：节点名称白名单，支持填写地区 ID 或自定义匹配规则对象。非空时只保留命中的订阅节点；黑名单优先，空数组表示不限制。
 - `openaiProxyGroup`、`geminiProxyGroup`、`tiktokProxyGroup`、`youtubeProxyGroup`、`googleProxyGroup`、`paypalProxyGroup`：各服务的手动选择策略组，可选择当前主代理组及可用的 `🗽 US`、`🗼 JP`。
 - `selectProxyGroups`：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
 - `ruleProviderRules`：各 `rule-provider` 的匹配优先级与目标策略（支持固定策略 `policy`、当前主代理组 `useMainPolicy` 或自定义策略组 `group`）。
