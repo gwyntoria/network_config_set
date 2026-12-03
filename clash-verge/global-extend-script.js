@@ -9,10 +9,10 @@
 // 3. 固定 fake-ip 模式：代理流量按域名分流，不依赖本地解析结果。
 // 注意：使用脚本后建议关闭 GUI 的「DNS 覆写」；若保留，请保持两边配置一致。
 const dnsOverrides = {
-  "enable": true,
+  enable: true,
   "enhanced-mode": "fake-ip",
   "fake-ip-range": "198.18.0.1/16",
-  "listen": ":53",
+  listen: ":53",
   "fake-ip-filter": [
     "*.lan",
     "*.local",
@@ -24,10 +24,7 @@ const dnsOverrides = {
     "*.msftncsi.com",
     "www.msftconnecttest.com",
   ],
-  "nameserver": [
-    "https://223.5.5.5/dns-query",
-    "https://223.6.6.6/dns-query",
-  ],
+  nameserver: ["https://223.5.5.5/dns-query", "https://223.6.6.6/dns-query"],
   "proxy-server-nameserver": [
     "https://223.5.5.5/dns-query",
     "https://223.6.6.6/dns-query",
@@ -44,10 +41,7 @@ const dnsOverrides = {
       "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
     ],
   },
-  "fallback": [
-    "https://223.5.5.5/dns-query",
-    "https://223.6.6.6/dns-query",
-  ],
+  fallback: ["https://223.5.5.5/dns-query", "https://223.6.6.6/dns-query"],
 };
 
 function applyDnsOverrides(config) {
