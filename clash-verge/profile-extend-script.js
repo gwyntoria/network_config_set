@@ -18,10 +18,10 @@
  * - regionProxyGroups：美国、日本节点专用代理组，只包含对应地区的订阅节点，手动选择节点。
  * - openaiProxyGroup：AI 专用代理组，在当前 profile 的普通代理组和 US、JP 之间手动选择。
  * - geminiProxyGroup：Gemini 专用代理组，选项与 AI 代理组相同。
- * - tiktokProxyGroup：TikTok 专用代理组，选项与 AI 代理组相同。
+ * - tiktokProxyGroup：TikTok 专用代理组，仅在 US、JP 之间手动选择。
  * - youtubeProxyGroup：YouTube 专用代理组，选项与 AI 代理组相同。
  * - googleProxyGroup：Google 专用代理组，选项与 AI 代理组相同。
- * - paypalProxyGroup：PayPal 专用代理组，选项与 AI 代理组相同。
+ * - paypalProxyGroup：PayPal 专用代理组，仅在 US、JP 之间手动选择。
  * - selectProxyGroups：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
  * - ruleProviderRules：rule-provider 的匹配顺序与目标策略（支持固定策略 policy、当前 profile 主代理组 useMainPolicy 或自定义策略组 group）。
  * Mihomo 按首条匹配规则执行。脚本只筛选和排序代理组中的真实订阅节点引用，不删除 config.proxies 中的节点定义，
@@ -166,6 +166,7 @@ const tiktokProxyGroup = {
   name: "🎵 TikTok",
   type: "select",
   icon: `${proxyGroupIconBaseUrl}/TikTok.png`,
+  includeMainPolicy: false,
 };
 
 const youtubeProxyGroup = {
@@ -184,6 +185,7 @@ const paypalProxyGroup = {
   name: "💳 PayPal",
   type: "select",
   icon: `${proxyGroupIconBaseUrl}/PayPal.png`,
+  includeMainPolicy: false,
 };
 
 // 手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
@@ -643,10 +645,15 @@ function ensureRegionProxyGroups(config, providerNames) {
   config["proxy-groups"] = groups;
 }
 
-function getManagedProxyGroupProxies(config, profileName, groupName) {
+function getManagedProxyGroupProxies(
+  config,
+  profileName,
+  groupName,
+  includeMainPolicy = true,
+) {
   const groupNames = new Set(getProxyGroupNames(config));
   const candidates = [
-    resolveProxyPolicy(config, profileName),
+    ...(includeMainPolicy ? [resolveProxyPolicy(config, profileName)] : []),
     ...regionProxyGroups.map((regionGroup) => regionGroup.name),
   ];
 
@@ -657,30 +664,32 @@ function getManagedProxyGroupProxies(config, profileName, groupName) {
 }
 
 function ensureSelectProxyGroup(config, profileName, definition) {
+  const { includeMainPolicy = true, ...groupDefinition } = definition;
   const groups = getProxyGroups(config);
   const oldGroup = groups.find(
-    (group) => group && group.name === definition.name,
+    (group) => group && group.name === groupDefinition.name,
   );
   const proxies = getManagedProxyGroupProxies(
     config,
     profileName,
-    definition.name,
+    groupDefinition.name,
+    includeMainPolicy,
   );
 
   if (proxies.length === 0) {
     config["proxy-groups"] = groups.filter(
-      (group) => !group || group.name !== definition.name,
+      (group) => !group || group.name !== groupDefinition.name,
     );
     console.warn(
-      `[clash-verge] No proxy groups found for ${definition.name}. ${definition.name} rules were skipped.`,
+      `[clash-verge] No proxy groups found for ${groupDefinition.name}. ${groupDefinition.name} rules were skipped.`,
     );
     return;
   }
 
   const nextGroup = {
     ...oldGroup,
-    ...definition,
-    icon: oldGroup?.icon || definition.icon,
+    ...groupDefinition,
+    icon: oldGroup?.icon || groupDefinition.icon,
     proxies,
   };
 
