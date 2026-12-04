@@ -6,33 +6,22 @@
 
 ### 规则文件
 
-#### Clash/Mihomo
-
-| 路径 | 用途 |
-| --- | --- |
-| [ad.yaml](rules/clash/ad.yaml) | 广告拦截规则 |
-| [anthropic.yaml](rules/clash/anthropic.yaml) | Anthropic 代理规则 |
-| [gemini.yaml](rules/clash/gemini.yaml) | Gemini、Google AI Studio 和 Gemini API 代理规则 |
-| [openai.yaml](rules/clash/openai.yaml) | OpenAI 代理规则 |
-| [tiktok.yaml](rules/clash/tiktok.yaml) | TikTok 代理规则（排除国内抖音域名） |
-| [youtube.yaml](rules/clash/youtube.yaml) | YouTube 代理规则 |
-| [paypal.yaml](rules/clash/paypal.yaml) | PayPal 代理规则 |
-| [game-direct.yaml](rules/clash/game-direct.yaml) | 游戏下载与国内服务直连规则 |
-| [game-proxy.yaml](rules/clash/game-proxy.yaml) | 游戏商店、社区与账号服务代理规则 |
-
-#### Quantumult X
-
-| 路径 | 用途 |
-| --- | --- |
-| [ad.list](rules/quantumult-x/ad.list) | 广告拦截规则 |
-| [anthropic.list](rules/quantumult-x/anthropic.list) | Anthropic 代理规则 |
-| [gemini.list](rules/quantumult-x/gemini.list) | Gemini、Google AI Studio 和 Gemini API 代理规则 |
-| [openai.list](rules/quantumult-x/openai.list) | OpenAI 代理规则 |
-| [tiktok.list](rules/quantumult-x/tiktok.list) | TikTok 代理规则（排除国内抖音域名） |
-| [youtube.list](rules/quantumult-x/youtube.list) | YouTube 代理规则 |
-| [paypal.list](rules/quantumult-x/paypal.list) | PayPal 代理规则 |
-| [game.list](rules/quantumult-x/game.list) | 游戏平台分流规则 |
-| [personality.list](rules/quantumult-x/personality.list) | 自用补充规则 |
+| Clash/Mihomo | Quantumult X | 用途 |
+| --- | --- | --- |
+| [ad.yaml](rules/clash/ad.yaml) | [ad.list](rules/quantumult-x/ad.list) | 广告拦截规则 |
+| [anthropic.yaml](rules/clash/anthropic.yaml) | [anthropic.list](rules/quantumult-x/anthropic.list) | Anthropic 代理规则 |
+| [gemini.yaml](rules/clash/gemini.yaml) | [gemini.list](rules/quantumult-x/gemini.list) | Gemini、Google AI Studio 和 Gemini API 代理规则 |
+| [openai.yaml](rules/clash/openai.yaml) | [openai.list](rules/quantumult-x/openai.list) | OpenAI 代理规则 |
+| [tiktok.yaml](rules/clash/tiktok.yaml) | [tiktok.list](rules/quantumult-x/tiktok.list) | TikTok 代理规则（排除国内抖音域名） |
+| [youtube.yaml](rules/clash/youtube.yaml) | [youtube.list](rules/quantumult-x/youtube.list) | YouTube 代理规则 |
+| [google.yaml](rules/clash/google.yaml) | [google.list](rules/quantumult-x/google.list) | Google 通用服务代理规则 |
+| [paypal.yaml](rules/clash/paypal.yaml) | [paypal.list](rules/quantumult-x/paypal.list) | PayPal 代理规则 |
+| [game-direct.yaml](rules/clash/game-direct.yaml) | [game.list](rules/quantumult-x/game.list) | 游戏下载与国内服务直连规则 |
+| [game-proxy.yaml](rules/clash/game-proxy.yaml) | 同上 | 游戏商店、社区与账号服务代理规则 |
+| - | [bilibili.list](rules/quantumult-x/bilibili.list) | 哔哩哔哩国内站直连、国际站代理规则 |
+| - | [spotify.list](rules/quantumult-x/spotify.list) | Spotify 代理规则 |
+| - | [streaming.list](rules/quantumult-x/streaming.list) | 流媒体代理规则 |
+| - | [personality.list](rules/quantumult-x/personality.list) | 自用补充规则 |
 
 ### Clash Verge Rev 配置
 
