@@ -60,13 +60,10 @@ const proxyPolicyCandidates = [
   "Proxy",
   "节点选择",
   "🚀 节点选择",
-  "PROXY",
-  "GLOBAL",
-  "代理",
-  "手动切换",
 ];
 
 // 地区定义（ID -> 匹配规则），供 proxyRegions、excludedProxyNameRules、includedProxyNameRules 按 ID 引用。
+// prettier-ignore
 const proxyRegionMap = {
   HK: {
     name: "香港",
@@ -80,19 +77,7 @@ const proxyRegionMap = {
   },
   US: {
     name: "美国",
-    keywords: [
-      "美国",
-      "美國",
-      "洛杉矶",
-      "圣何塞",
-      "西雅图",
-      "纽约",
-      "硅谷",
-      "United States",
-      "US",
-      "USA",
-      "America",
-      "🇺🇸",
+    keywords: ["美国", "美國", "洛杉矶", "圣何塞", "西雅图", "纽约", "硅谷", "United States", "US", "USA", "America", "🇺🇸",
     ],
     codes: ["US", "USA"],
   },
@@ -103,15 +88,7 @@ const proxyRegionMap = {
   },
   KR: {
     name: "韩国",
-    keywords: [
-      "韩国",
-      "韓國",
-      "首尔",
-      "釜山",
-      "South Korea",
-      "Korea",
-      "Seoul",
-      "🇰🇷",
+    keywords: [ "韩国", "韓國", "首尔", "釜山", "South Korea", "Korea", "Seoul", "🇰🇷",
     ],
     codes: ["KR"],
   },
@@ -122,14 +99,7 @@ const proxyRegionMap = {
   },
   UK: {
     name: "英国",
-    keywords: [
-      "英国",
-      "伦敦",
-      "英國",
-      "United Kingdom",
-      "Britain",
-      "London",
-      "🇬🇧",
+    keywords: [ "英国", "伦敦", "英國", "United Kingdom", "Britain", "London", "🇬🇧",
     ],
     codes: ["UK"],
   },
@@ -140,14 +110,30 @@ const proxyRegionMap = {
 };
 
 // 节点只归入第一个命中的地区；数组顺序（填写 proxyRegionMap 中的 ID）同时决定 proxy group 中的地区优先级。
-const proxyRegions = ["JP", "US", "HK"];
+// prettier-ignore
+const proxyRegions = [
+  "JP",
+  "US",
+  "HK"
+];
 
 // 从节点列表里移除不需要的节点，支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
-const excludedProxyNameRules = ["V6"];
+// prettier-ignore
+const excludedProxyNameRules = [
+  "V6"
+];
 
 // 节点列表里只保留白名单命中的订阅节点（不删除 config.proxies），支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
 // 空数组表示不启用；黑名单与白名单同时命中时，按黑名单移除。
-const includedProxyNameRules = ["JP", "US", "KR", "HK", "SG", "UK"];
+// prettier-ignore
+const includedProxyNameRules = [
+  "JP",
+  "US",
+  "KR",
+  "HK",
+  "SG",
+  "UK"
+];
 
 // 自定义策略组（Proxy Group）
 const proxyGroupIconBaseUrl =
