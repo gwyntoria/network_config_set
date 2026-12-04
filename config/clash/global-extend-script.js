@@ -237,14 +237,10 @@ const dnsOverrides = {
       "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
       "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
     ],
-    "8y0bl8ju.sakura.node": [
-      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
-    ],
   },
   "fallback": [
     "https://223.5.5.5/dns-query", 
-    "https://223.6.6.6/dns-query"
+    "https://1.12.12.12/dns-query"
   ],
   "fake-ip-filter": [
     "*.lan",
