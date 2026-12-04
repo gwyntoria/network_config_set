@@ -4,6 +4,16 @@
 
 ## 文件说明
 
+### Clash 配置
+
+| 路径 | 用途 |
+| --- | --- |
+| [global-extend-config.yaml](config/clash/global-extend-config.yaml) | 全局公共 `rule-providers` |
+| [global-extend-script.js](config/clash/global-extend-script.js) | 全局 DNS、QUIC 域名嗅探、节点整理、策略组和规则合并 |
+| [profile-extend-config.yaml](config/clash/profile-extend-config.yaml) | 当前 profile 的外部节点 `proxy-providers` 模板 |
+| [profile-extend-script.js](config/clash/profile-extend-script.js) | 当前 profile 的外部节点接入和两项 DNS 覆写 |
+| [profile-prepend-rules.yaml](config/clash/profile-prepend-rules.yaml) | 当前 profile 的自定义 rule |
+
 ### 规则文件
 
 | Clash/Mihomo | Quantumult X | 用途 |
@@ -23,17 +33,38 @@
 | - | [streaming.list](rules/quantumult-x/streaming.list) | 流媒体代理规则 |
 | - | [personality.list](rules/quantumult-x/personality.list) | 自用补充规则 |
 
-### Clash Verge Rev 配置
-
-| 路径 | 用途 |
-| --- | --- |
-| [global-extend-config.yaml](clash-verge/global-extend-config.yaml) | 全局公共 `rule-providers` |
-| [global-extend-script.js](clash-verge/global-extend-script.js) | 全局 DNS、QUIC 域名嗅探、节点整理、策略组和规则合并 |
-| [profile-extend-config.yaml](clash-verge/profile-extend-config.yaml) | 当前 profile 的外部节点 `proxy-providers` 模板 |
-| [profile-extend-script.js](clash-verge/profile-extend-script.js) | 当前 profile 的外部节点接入和两项 DNS 覆写 |
-| [profile-prepend-rules.yaml](clash-verge/profile-prepend-rules.yaml) | 当前 profile 的自定义 rule |
-
 ## 使用说明
+
+### Clash Verge Rev 扩展配置
+
+1. 将 [`global-extend-config.yaml`](config/clash/global-extend-config.yaml) 复制到 *全局扩展配置(config)*。
+2. 将 [`global-extend-script.js`](config/clash/global-extend-script.js) 复制到 *全局扩展脚本(script)*。
+3. 如果需要在一个订阅(profile)中使用另一个订阅的节点，右键需要使用外部订阅节点的订阅，将 [`profile-extend-config.yaml`](config/clash/profile-extend-config.yaml) 复制到该订阅的*扩展配置*，填写其外部订阅来源；不需要外部节点时，不需要配置。
+4. 需要接入外部节点或单独调整 DNS 时，将 [`profile-extend-script.js`](config/clash/profile-extend-script.js) 复制到该订阅的*扩展脚本*。两项都不需要时，可以省略这一步。使用脚本管理 DNS 时，建议关闭客户端的「DNS 覆写」。
+
+#### 拓展配置及脚本补充说明
+
+clash verge rev 的执行顺序为：全局扩展配置 → 全局扩展脚本 → 订阅扩展配置 → 订阅扩展脚本。
+
+因此：
+
+- 全局扩展配置提供公共规则集。全局脚本设置公共 DNS 与 QUIC 域名嗅探，并统一整理订阅节点、策略组和规则。
+- 订阅扩展配置提供 `proxy-providers`。订阅脚本将外部节点接入主代理组和已有的 US、JP 地区组，不新建策略组，也不修改分流规则。**没有配置外部节点时，跳过此步骤**。
+- 订阅脚本只覆写 `dns.proxy-server-nameserver` 和 `dns.nameserver-policy`；两项各自整体替换，其他 DNS 字段不变。订阅脚本默认使用和全局相同的值。
+
+公共 DNS 及节点、策略组和规则的自定义配置在全局脚本开头。如果启用了外部节点并修改了主代理组、地区识别或黑白名单，也要同步订阅脚本开头的对应设置。
+
+- `dnsOverrides`：公共 DNS；单独调整某个订阅时，修改该订阅脚本中的同名配置。
+- `profilePolicyMap`：profile 名称与代理组名称的对应关系。
+- `proxyPolicyCandidates`：profile 未命中时的代理组候选名称。
+- `proxyRegionMap`：地区定义映射（ID -> `{ name, keywords, codes }`），统一维护各地区匹配规则。
+- `proxyRegions`：地区识别和排列顺序（填写 `proxyRegionMap` 中的地区 ID），匹配的节点优先排列，其余节点保留原有顺序。
+- `regionProxyGroups`：地区策略组定义，`regionId` 对应 `proxyRegions` 中的地区 ID，`name` 可带 emoji。
+- `excludedProxyNameRules`：节点名称黑名单，支持填写地区 ID 或自定义匹配规则对象。
+- `includedProxyNameRules`：节点名称白名单，支持填写地区 ID 或自定义匹配规则对象。非空时只保留命中的订阅节点；黑名单优先，空数组表示不限制。
+- `openaiProxyGroup`、`geminiProxyGroup`、`tiktokProxyGroup`、`youtubeProxyGroup`、`googleProxyGroup`、`paypalProxyGroup`：各服务的手动选择策略组，默认可选择当前主代理组及可用的 `🗽 US`、`🗼 JP`；其中 `tiktokProxyGroup`、`paypalProxyGroup` 设置了 `includeMainPolicy: false`，仅保留 `🗽 US`、`🗼 JP`。
+- `selectProxyGroups`：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。**Mihomo 使用首条命中的规则，修改这个列表时需保留所需的优先级。**
+- `ruleProviderRules`：各 `rule-provider` 的匹配优先级与目标策略（支持固定策略 `policy`、当前主代理组 `useMainPolicy` 或自定义策略组 `group`）。
 
 ### Clash/Mihomo 规则
 
@@ -66,39 +97,6 @@ https://raw.githubusercontent.com/gwyntoria/network_config_set/main/rules/quantu
 **这些列表已包含策略。** 但使用时依然可以指定 `force-policy` 。
 
 Quantumult X 的分流类型只有 `HOST`、`HOST-SUFFIX`、`HOST-WILDCARD`、`HOST-KEYWORD`、`USER-AGENT`、`IP-CIDR`、`IP6-CIDR`、`IP-ASN`、`GEOIP`，不支持 `HOST-REGEX`。Clash 规则中的 `DOMAIN-REGEX` 在 QX 列表里用 `HOST-WILDCARD` 等价表达（`*` 匹配任意字符），因此两边条目数可能不同。
-
-### Clash Verge Rev 扩展
-
-1. 将 [`global-extend-config.yaml`](clash-verge/global-extend-config.yaml) 复制到 *全局扩展配置(config)*。
-2. 将 [`global-extend-script.js`](clash-verge/global-extend-script.js) 复制到 *全局扩展脚本(script)*。
-3. 如果需要在一个订阅(profile)中使用另一个订阅的节点，右键需要使用外部订阅节点的订阅，将 [`profile-extend-config.yaml`](clash-verge/profile-extend-config.yaml) 复制到该订阅的*扩展配置*，填写其外部订阅来源；不需要外部节点时，不需要配置。
-4. 需要接入外部节点或单独调整 DNS 时，将 [`profile-extend-script.js`](clash-verge/profile-extend-script.js) 复制到该订阅的*扩展脚本*。两项都不需要时，可以省略这一步。使用脚本管理 DNS 时，建议关闭客户端的「DNS 覆写」。
-
-#### 拓展配置及脚本补充说明
-
-clash verge rev 的执行顺序为：全局扩展配置 → 全局扩展脚本 → 订阅扩展配置 → 订阅扩展脚本。
-
-因此：
-
-- 全局扩展配置提供公共规则集。全局脚本设置公共 DNS 与 QUIC 域名嗅探，并统一整理订阅节点、策略组和规则。
-- 订阅扩展配置提供 `proxy-providers`。订阅脚本将外部节点接入主代理组和已有的 US、JP 地区组，不新建策略组，也不修改分流规则。没有配置外部节点时，跳过此步骤。
-- 订阅脚本只覆写 `dns.proxy-server-nameserver` 和 `dns.nameserver-policy`；两项各自整体替换，其他 DNS 字段不变。订阅脚本默认使用和全局相同的值。
-
-公共 DNS 及节点、策略组和规则的自定义配置在全局脚本开头。如果启用了外部节点并修改了主代理组、地区识别或黑白名单，也要同步订阅脚本开头的对应设置。
-
-- `dnsOverrides`：公共 DNS；单独调整某个订阅时，修改该订阅脚本中的同名配置。
-- `profilePolicyMap`：profile 名称与代理组名称的对应关系。
-- `proxyPolicyCandidates`：profile 未命中时的代理组候选名称。
-- `proxyRegionMap`：地区定义映射（ID -> `{ name, keywords, codes }`），统一维护各地区匹配规则。
-- `proxyRegions`：地区识别和排列顺序（填写 `proxyRegionMap` 中的地区 ID），匹配的节点优先排列，其余节点保留原有顺序。
-- `regionProxyGroups`：地区策略组定义，`regionId` 对应 `proxyRegions` 中的地区 ID，`name` 可带 emoji。
-- `excludedProxyNameRules`：节点名称黑名单，支持填写地区 ID 或自定义匹配规则对象。
-- `includedProxyNameRules`：节点名称白名单，支持填写地区 ID 或自定义匹配规则对象。非空时只保留命中的订阅节点；黑名单优先，空数组表示不限制。
-- `openaiProxyGroup`、`geminiProxyGroup`、`tiktokProxyGroup`、`youtubeProxyGroup`、`googleProxyGroup`、`paypalProxyGroup`：各服务的手动选择策略组，默认可选择当前主代理组及可用的 `🗽 US`、`🗼 JP`；其中 `tiktokProxyGroup`、`paypalProxyGroup` 设置了 `includeMainPolicy: false`，仅保留 `🗽 US`、`🗼 JP`。
-- `selectProxyGroups`：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
-- `ruleProviderRules`：各 `rule-provider` 的匹配优先级与目标策略（支持固定策略 `policy`、当前主代理组 `useMainPolicy` 或自定义策略组 `group`）。
-
-Mihomo 使用首条命中的规则，修改这些列表时需保留所需的优先级。
 
 ## 规则参考来源
 
