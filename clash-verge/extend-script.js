@@ -140,7 +140,7 @@ const proxyRegionMap = {
 };
 
 // 节点只归入第一个命中的地区；数组顺序（填写 proxyRegionMap 中的 ID）同时决定 proxy group 中的地区优先级。
-const proxyRegions = ["JP", "US"];
+const proxyRegions = ["JP", "US", "HK"];
 
 // 从节点列表里移除不需要的节点，支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
 const excludedProxyNameRules = ["V6"];
@@ -246,10 +246,12 @@ const dnsOverrides = {
     "www.msftconnecttest.com",
   ],
   nameserver: ["https://223.5.5.5/dns-query", "https://223.6.6.6/dns-query"],
+  // 为代理服务器指定 DNS
   "proxy-server-nameserver": [
     "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
     "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
   ],
+  // 为特定域名或规则集指定 DNS
   "nameserver-policy": {
     "sakura.node": [
       "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
