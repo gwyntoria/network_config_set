@@ -205,31 +205,34 @@ const ruleProviderRules = [
 // prettier-ignore
 const dnsOverrides = {
   "enable": true,
+  "ipv6": false,
+  "listen": "0.0.0.0:1053",
   "enhanced-mode": "fake-ip",
   "fake-ip-range": "198.18.0.1/16",
-  "listen": ":53",
-  "fake-ip-filter": [
-    "*.lan",
-    "*.local",
-    "*.arpa",
-    "time.*.com",
-    "ntp.*.com",
-    "+.market.xiaomi.com",
-    "localhost.ptlogin2.qq.com",
-    "*.msftncsi.com",
-    "www.msftconnecttest.com",
+
+  // 1. 基础解析：仅用于解析 DoH 域名本身（必须填纯 IP）
+  "default-nameserver": [
+    "223.5.5.5",
+    "119.29.29.29",
   ],
-  "nameserver": [
-    "https://223.5.5.5/dns-query", 
-    "https://1.12.12.12/dns-query",
-  ],
-  // 为代理服务器指定 DNS
+  // 2. 节点解析：专门用于解析机场代理节点的域名
   "proxy-server-nameserver": [
     "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
     "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
   ],
-  // 为特定域名或规则集指定 DNS
+  // 3. 核心防泄漏开关：让 DNS 查询遵循你的代理分流规则
+  "respect-rules": true,
+  // 4. 默认上游（海外防污染）：未命中下方国内策略的域名，通过代理走海外 DoH
+  "nameserver": [
+    "https://1.1.1.1/dns-query", 
+    "https://8.8.8.8/dns-query",
+  ],
+  // 5. 策略分流（国内直连）：国内及局域网域名直接走阿里/腾讯 DoH，保证国内 CDN 最优
   "nameserver-policy": {
+    "geosite:cn,private": [
+      "https://223.5.5.5/dns-query",
+      "https://1.12.12.12/dns-query",
+    ],
     "sakura.node": [
       "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
       "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
@@ -239,9 +242,22 @@ const dnsOverrides = {
       "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
     ],
   },
-  fallback: [
+  "fallback": [
     "https://223.5.5.5/dns-query", 
     "https://223.6.6.6/dns-query"
+  ],
+  "fake-ip-filter": [
+    "*.lan",
+    "*.local",
+    "+.stun.*.*",
+    "+.stun.*.*.*",
+    "time.*.com",
+    "ntp.*.com",
+    "localhost.ptlogin2.qq.com",
+    "+.msftconnecttest.com",
+    "+.msftncsi.com",
+    "+.market.xiaomi.com",
+    "*.arpa",
   ],
 };
 

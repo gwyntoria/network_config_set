@@ -2,19 +2,12 @@
 
 const dnsOverrides = {
   "proxy-server-nameserver": [
-    "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-    "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
+    "119.29.29.29",
+    "tls://8.8.4.4:853",
   ],
-  "nameserver-policy": {
-    "sakura.node": [
-      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
-    ],
-    "8y0bl8ju.sakura.node": [
-      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
-    ],
-  },
+  // "nameserver-policy": {
+
+  // },
 };
 
 // ************************** 以上内容可自定义 *********************************
