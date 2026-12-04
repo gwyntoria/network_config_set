@@ -39,9 +39,9 @@
 | 路径 | 用途 |
 | --- | --- |
 | [global-extend-config.yaml](clash-verge/global-extend-config.yaml) | 全局公共 `rule-providers` |
-| [global-extend-script.js](clash-verge/global-extend-script.js) | 全局 DNS、fake-ip 和 QUIC 域名嗅探 |
+| [global-extend-script.js](clash-verge/global-extend-script.js) | 全局 DNS、QUIC 域名嗅探、节点整理、策略组和规则合并 |
 | [profile-extend-config.yaml](clash-verge/profile-extend-config.yaml) | 当前 profile 的外部节点 `proxy-providers` 模板 |
-| [profile-extend-script.js](clash-verge/profile-extend-script.js) | 当前 profile 的节点整理、策略组和规则合并 |
+| [profile-extend-script.js](clash-verge/profile-extend-script.js) | 当前 profile 的外部节点接入和两项 DNS 覆写 |
 | [profile-prepend-rules.yaml](clash-verge/profile-prepend-rules.yaml) | 当前 profile 的自定义 rule |
 
 ## 使用说明
@@ -83,7 +83,7 @@ Quantumult X 的分流类型只有 `HOST`、`HOST-SUFFIX`、`HOST-WILDCARD`、`H
 1. 将 [`global-extend-config.yaml`](clash-verge/global-extend-config.yaml) 复制到 *全局扩展配置(config)*。
 2. 将 [`global-extend-script.js`](clash-verge/global-extend-script.js) 复制到 *全局扩展脚本(script)*。
 3. 如果需要在一个订阅(profile)中使用另一个订阅的节点，右键需要使用外部订阅节点的订阅，将 [`profile-extend-config.yaml`](clash-verge/profile-extend-config.yaml) 复制到该订阅的*扩展配置*，填写其外部订阅来源；不需要外部节点时，不需要配置。
-4. 将 [`profile-extend-script.js`](clash-verge/profile-extend-script.js) 复制到该订阅的*扩展脚本*，按需调整主代理组、节点黑白名单和地区组。其他需要相同策略的订阅也分别配置。
+4. 需要接入外部节点或单独调整 DNS 时，将 [`profile-extend-script.js`](clash-verge/profile-extend-script.js) 复制到该订阅的*扩展脚本*。两项都不需要时，可以省略这一步。使用脚本管理 DNS 时，建议关闭客户端的「DNS 覆写」。
 
 #### 拓展配置及脚本补充说明
 
@@ -91,11 +91,13 @@ clash verge rev 的执行顺序为：全局扩展配置 → 全局扩展脚本 �
 
 因此：
 
-- 全局扩展配置提供公共规则集，全局扩展脚本设置公共 DNS 并合并 QUIC 域名嗅探配置。
-- 订阅拓展配置才提供 `proxy-provider`，订阅拓展脚本才维护节点的筛选和顺序、规则集的新增。
+- 全局扩展配置提供公共规则集。全局脚本设置公共 DNS 与 QUIC 域名嗅探，并统一整理订阅节点、策略组和规则。
+- 订阅扩展配置提供 `proxy-providers`。订阅脚本将外部节点接入主代理组和已有的 US、JP 地区组，不新建策略组，也不修改分流规则。没有配置外部节点时，跳过此步骤。
+- 订阅脚本只覆写 `dns.proxy-server-nameserver` 和 `dns.nameserver-policy`；两项各自整体替换，其他 DNS 字段不变。订阅脚本默认使用和全局相同的值。
 
-可自定义的配置，集中在订阅拓展脚本的开头，全局 DNS 则修改全局脚本的 `dnsOverrides`：
+公共 DNS 及节点、策略组和规则的自定义配置在全局脚本开头。如果启用了外部节点并修改了主代理组、地区识别或黑白名单，也要同步订阅脚本开头的对应设置。
 
+- `dnsOverrides`：公共 DNS；单独调整某个订阅时，修改该订阅脚本中的同名配置。
 - `profilePolicyMap`：profile 名称与代理组名称的对应关系。
 - `proxyPolicyCandidates`：profile 未命中时的代理组候选名称。
 - `proxyRegionMap`：地区定义映射（ID -> `{ name, keywords, codes }`），统一维护各地区匹配规则。
