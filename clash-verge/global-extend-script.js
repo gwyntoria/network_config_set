@@ -21,9 +21,9 @@
  * - paypalProxyGroup：PayPal 专用代理组，仅在 US、JP 之间手动选择。
  * - selectProxyGroups：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
  * - ruleProviderRules：rule-provider 的匹配顺序与目标策略（支持固定策略 policy、当前 profile 主代理组 useMainPolicy 或自定义策略组 group）。
- * Mihomo 按首条匹配规则执行。脚本只筛选和排序代理组中的真实订阅节点引用，不删除 config.proxies 中的节点定义。
- * DIRECT、REJECT 以及其他代理组引用会保留在原位置。上述列表中的 name 仅用于标注，
- * 不参与匹配。
+ * Mihomo 按首条匹配规则执行。脚本整理代理组成员，不删除 config.proxies 中的节点定义。
+ * 首个策略组只保留节点；其他组的 DIRECT、REJECT 和策略组引用保留在原位置。
+ * 上述列表中的 name 仅用于标注，不参与匹配。
  */
 
 // 强制写入 Mihomo 的 DNS 配置，整体替换订阅自带或 GUI「DNS 覆写」中的对应字段。
@@ -654,9 +654,18 @@ function getProxyNameSet(config) {
 
 function filterAndSortProxyGroupProxies(config) {
   const proxyNames = getProxyNameSet(config);
+  const groups = getProxyGroups(config);
+  const [firstGroup] = groups;
+
+  // 首组的显式成员只保留节点；通过 use 或 include-all 引入的节点不受影响。
+  if (Array.isArray(firstGroup?.proxies)) {
+    firstGroup.proxies = firstGroup.proxies.filter((name) =>
+      proxyNames.has(name),
+    );
+  }
   if (proxyNames.size === 0) return;
 
-  for (const group of getProxyGroups(config)) {
+  for (const group of groups) {
     if (!group || !Array.isArray(group.proxies)) continue;
 
     // 只跟踪订阅节点，策略组引用、DIRECT、REJECT 等固定项不参与筛选。
