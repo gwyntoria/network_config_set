@@ -5,7 +5,7 @@
  *
  * 通常只需修改下列常量，不要改动后面的处理函数：
  *
- * - dnsOverrides：Mihomo 公共 DNS 覆写；订阅脚本可单独替换其中的两项解析策略。
+ * - dnsOverrides：Mihomo 公共 DNS 覆写；订阅脚本默认继承，可按字段覆写。
  * - profilePolicyMap：profile 名称到代理组名称的精确映射。
  * - proxyPolicyCandidates：映射未命中时使用的代理组候选名称，越靠前越优先。
  * - proxyRegionMap：地区匹配规则映射（ID -> { name, keywords, codes }），供 proxyRegions、excludedProxyNameRules、includedProxyNameRules 按 ID 引用。keywords 使用不区分大小写的子串匹配，codes 只匹配两侧不紧邻英文字母的地区代码。
@@ -210,38 +210,36 @@ const dnsOverrides = {
   "enhanced-mode": "fake-ip",
   "fake-ip-range": "198.18.0.1/16",
 
-  // 1. 基础解析：仅用于解析 DoH 域名本身（必须填纯 IP）
+  // 基础解析：仅用于解析 DoH 域名本身（必须填纯 IP）
   "default-nameserver": [
     "223.5.5.5",
     "119.29.29.29",
   ],
-  // 2. 节点解析：专门用于解析机场代理节点的域名
+  // 节点解析先于代理连接，专用 DoH 仅用于 sakura.node 及其子域。
   "proxy-server-nameserver": [
-    "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-    "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
+    "https://223.5.5.5/dns-query",
+    "https://1.12.12.12/dns-query",
   ],
-  // 3. 核心防泄漏开关：让 DNS 查询遵循你的代理分流规则
+  "proxy-server-nameserver-policy": {
+    "+.sakura.node": [
+      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
+      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
+    ],
+  },
+  // 连接 DNS 上游时遵循路由规则。
   "respect-rules": true,
-  // 4. 默认上游（海外防污染）：未命中下方国内策略的域名，通过代理走海外 DoH
   "nameserver": [
-    "https://1.1.1.1/dns-query", 
+    "https://1.1.1.1/dns-query",
     "https://8.8.8.8/dns-query",
   ],
-  // 5. 策略分流（国内直连）：国内及局域网域名直接走阿里/腾讯 DoH，保证国内 CDN 最优
   "nameserver-policy": {
     "geosite:cn,private": [
       "https://223.5.5.5/dns-query",
       "https://1.12.12.12/dns-query",
     ],
-    "sakura.node": [
-      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
-    ],
   },
-  "fallback": [
-    "https://223.5.5.5/dns-query", 
-    "https://1.12.12.12/dns-query"
-  ],
+  // 显式清空订阅的后备上游，避免它参与国外域名解析。
+  "fallback": [],
   "fake-ip-filter": [
     "*.lan",
     "*.local",

@@ -1,12 +1,15 @@
 /** Clash Verge Rev 订阅扩展脚本：覆写当前订阅的 DNS 策略，并接入外部节点。 */
 
+// 默认继承全局 DNS，仅在当前订阅需要例外时填写。
+// prettier-ignore
 const dnsOverrides = {
-  "proxy-server-nameserver": [
-    "119.29.29.29",
-    "tls://8.8.4.4:853",
-  ],
-  // "nameserver-policy": {
-
+  // "proxy-server-nameserver": [
+  //   "https://223.5.5.5/dns-query",
+  // ],
+  // "proxy-server-nameserver-policy": {
+  //   "+.example-airport.com": [
+  //     "https://dns.google/dns-query",
+  //   ]
   // },
 };
 
