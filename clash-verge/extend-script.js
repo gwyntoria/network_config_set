@@ -114,13 +114,13 @@ const proxyRegionMap = {
 const proxyRegions = [
   "JP",
   "US",
-  "HK"
+  "HK",
 ];
 
 // 从节点列表里移除不需要的节点，支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
 // prettier-ignore
 const excludedProxyNameRules = [
-  "V6"
+  "V6",
 ];
 
 // 节点列表里只保留白名单命中的订阅节点（不删除 config.proxies），支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
@@ -132,7 +132,7 @@ const includedProxyNameRules = [
   "KR",
   "HK",
   "SG",
-  "UK"
+  "UK",
 ];
 
 // 自定义策略组（Proxy Group）
