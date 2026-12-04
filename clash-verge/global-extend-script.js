@@ -202,11 +202,12 @@ const ruleProviderRules = [
   { group: googleProxyGroup, providerNames: ["Google"] },
 ];
 
+// prettier-ignore
 const dnsOverrides = {
-  enable: true,
+  "enable": true,
   "enhanced-mode": "fake-ip",
   "fake-ip-range": "198.18.0.1/16",
-  listen: ":53",
+  "listen": ":53",
   "fake-ip-filter": [
     "*.lan",
     "*.local",
@@ -218,7 +219,10 @@ const dnsOverrides = {
     "*.msftncsi.com",
     "www.msftconnecttest.com",
   ],
-  nameserver: ["https://223.5.5.5/dns-query", "https://223.6.6.6/dns-query"],
+  "nameserver": [
+    "https://223.5.5.5/dns-query", 
+    "https://1.12.12.12/dns-query",
+  ],
   // 为代理服务器指定 DNS
   "proxy-server-nameserver": [
     "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
@@ -235,7 +239,10 @@ const dnsOverrides = {
       "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
     ],
   },
-  fallback: ["https://223.5.5.5/dns-query", "https://223.6.6.6/dns-query"],
+  fallback: [
+    "https://223.5.5.5/dns-query", 
+    "https://223.6.6.6/dns-query"
+  ],
 };
 
 // ************************** 以上内容可自定义 *********************************
