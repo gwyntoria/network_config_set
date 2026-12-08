@@ -99,8 +99,10 @@ const proxyRegionMap = {
 // 节点只归入第一个命中的地区；数组顺序（填写 proxyRegionMap 中的 ID）同时决定 proxy group 中的地区优先级。
 // prettier-ignore
 const proxyRegions = [
-  "JP",
   "US",
+  "JP",
+  "KR",
+  "SG",
   "HK",
 ];
 
@@ -227,17 +229,17 @@ const dnsOverrides = {
     ],
   },
   // 连接 DNS 上游时遵循路由规则。
-  "respect-rules": true,
+  // "respect-rules": true,
   "nameserver": [
-    "https://1.1.1.1/dns-query",
-    "https://8.8.8.8/dns-query",
+    "https://223.5.5.5/dns-query",  // ali
+    "https://1.12.12.12/dns-query", // tencent
   ],
-  "nameserver-policy": {
-    "geosite:cn,private": [
-      "https://223.5.5.5/dns-query",
-      "https://1.12.12.12/dns-query",
-    ],
-  },
+  // "nameserver-policy": {
+  //   "geosite:cn,private": [
+  //     "https://223.5.5.5/dns-query",
+  //     "https://1.12.12.12/dns-query",
+  //   ],
+  // },
   // 显式清空订阅的后备上游，避免它参与国外域名解析。
   "fallback": [],
   "fake-ip-filter": [
