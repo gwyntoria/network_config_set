@@ -99,8 +99,8 @@ const proxyRegionMap = {
 // 节点只归入第一个命中的地区；数组顺序（填写 proxyRegionMap 中的 ID）同时决定 proxy group 中的地区优先级。
 // prettier-ignore
 const proxyRegions = [
-  "US",
   "JP",
+  "US",
   "KR",
   "SG",
   "HK",
