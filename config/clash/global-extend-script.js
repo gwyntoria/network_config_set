@@ -208,40 +208,10 @@ const ruleProviderRules = [
 const dnsOverrides = {
   "enable": true,
   "ipv6": false,
-  "listen": "0.0.0.0:1053",
+  "listen": "127.0.0.1:1053",
   "enhanced-mode": "fake-ip",
   "fake-ip-range": "198.18.0.1/16",
-
-  // 基础解析：仅用于解析 DoH 域名本身（必须填纯 IP）
-  "default-nameserver": [
-    "223.5.5.5",
-    "119.29.29.29",
-  ],
-  // 节点解析先于代理连接，专用 DoH 仅用于 sakura.node 及其子域。
-  "proxy-server-nameserver": [
-    "https://223.5.5.5/dns-query",
-    "https://1.12.12.12/dns-query",
-  ],
-  "proxy-server-nameserver-policy": {
-    "+.sakura.node": [
-      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
-    ],
-  },
-  // 连接 DNS 上游时遵循路由规则。
-  // "respect-rules": true,
-  "nameserver": [
-    "https://223.5.5.5/dns-query",  // ali
-    "https://1.12.12.12/dns-query", // tencent
-  ],
-  // "nameserver-policy": {
-  //   "geosite:cn,private": [
-  //     "https://223.5.5.5/dns-query",
-  //     "https://1.12.12.12/dns-query",
-  //   ],
-  // },
-  // 显式清空订阅的后备上游，避免它参与国外域名解析。
-  "fallback": [],
+  
   "fake-ip-filter": [
     "*.lan",
     "*.local",
@@ -254,6 +224,39 @@ const dnsOverrides = {
     "+.msftncsi.com",
     "+.market.xiaomi.com",
     "*.arpa",
+  ],
+  
+  "respect-rules": true,
+
+  // DNS 引导服务器：解析 DNS 上游服务器域名
+  // 必须使用 IP 地址
+  "default-nameserver": [
+    "223.5.5.5",
+    "119.29.29.29",
+  ],
+  // 默认 DNS 上游
+  // respect-rules: true 时，这些 DNS 连接遵循规则
+  "nameserver": [
+    "https://dns.google/dns-query",
+    "https://cloudflare-dns.com/dns-query",    // cloudflare
+  ],
+  // 代理节点域名解析专用 DNS
+  // 避免解析代理服务器域名时产生循环依赖
+  "proxy-server-nameserver": [
+    "https://dns.alidns.com/dns-query",
+    "https://doh.pub/dns-query",
+  ],
+  // 为特定代理节点指定 DNS
+  "proxy-server-nameserver-policy": {
+    "+.sakura.node": [
+      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
+      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
+    ],
+  },
+  // DIRECT 出站使用的 DNS
+  "direct-nameserver": [
+    "https://dns.alidns.com/dns-query",
+    "https://doh.pub/dns-query",
   ],
 };
 
