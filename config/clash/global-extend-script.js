@@ -194,7 +194,7 @@ const selectProxyGroups = [
 // 目标支持三选一：policy（固定策略）、useMainPolicy（当前主代理组）、group（自定义策略组）。
 const ruleProviderRules = [
   { policy: "REJECT", providerNames: ["AD"] },
-  { policy: "DIRECT", providerNames: ["GameDirect"] },
+  { policy: "DIRECT", providerNames: ["GameDirect", "NetEaseMusic"] },
   { useMainPolicy: true, providerNames: ["GameProxy"] },
   { group: openaiProxyGroup, providerNames: ["OpenAI", "Anthropic"] },
   { group: geminiProxyGroup, providerNames: ["Gemini"] },

@@ -1,0 +1,29 @@
+# NAME: NetEaseMusic
+# SOURCE: https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/netease-music.yaml
+# REFERENCE: https://music.163.com/
+# REFERENCE: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/NetEaseMusic/NetEaseMusic.yaml
+# UPDATED: 2026-12-09
+# DOMAIN: 4
+# DOMAIN-SUFFIX: 9
+# TOTAL: 13
+payload:
+  # 主站、客户端接口、艺人服务、HTTPDNS 和播放统计。
+  - DOMAIN-SUFFIX,music.163.com
+  - DOMAIN-SUFFIX,music.ntes53.netease.com
+  - DOMAIN,httpdns.n.netease.com
+  - DOMAIN,mam.netease.com
+
+  # 音频、封面、MV、静态资源和客户端安装包。
+  - DOMAIN-SUFFIX,music.126.net
+  - DOMAIN-SUFFIX,vod.126.net
+
+  # 网易云音乐的 CDN 加速别名。
+  - DOMAIN-SUFFIX,music.163.com.163jiasu.com
+  - DOMAIN-SUFFIX,music.126.net.163jiasu.com
+  - DOMAIN-SUFFIX,vod.126.net.163jiasu.com
+
+  # LOOK 直播页面、接口和加速别名。
+  - DOMAIN,look.163.com
+  - DOMAIN,look.163.com.163jiasu.com
+  - DOMAIN-SUFFIX,iplay.163.com
+  - DOMAIN-SUFFIX,iplay.ntes53.netease.com

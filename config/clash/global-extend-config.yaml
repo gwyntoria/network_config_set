@@ -16,6 +16,13 @@ rule-providers:
     path: ./rules/GameDirect.yaml
     interval: 86400
 
+  NetEaseMusic:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/netease-music.yaml"
+    path: ./rules/NetEaseMusic.yaml
+    interval: 86400
+
   GameProxy:
     type: http
     behavior: classical
