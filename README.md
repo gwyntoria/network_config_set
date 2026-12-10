@@ -33,6 +33,14 @@
 | - | [streaming.list](rules/quantumult-x/streaming.list) | 流媒体代理规则 |
 | - | [personality.list](rules/quantumult-x/personality.list) | 自用补充规则 |
 
+### Quantumult X 重写
+
+| 路径 | 用途 | 处理方式 |
+| --- | --- | --- |
+| [bilibili.conf](rewrite/bilibili.conf) | 哔哩哔哩简化版，过滤开屏和首页推荐广告，精简导航、个人页和搜索推荐 | [bilibili_json.js](rewrite/scripts/bilibili_json.js) 改写 JSON 响应 |
+| [hongguo.conf](rewrite/hongguo.conf) | 红果短剧去广告，拦截穿山甲请求和广告素材，对字节广告接口返回空 JSON | QX 原生 `reject` 和 `reject-dict` |
+| [rednote.conf](rewrite/rednote.conf) | 小红书开屏、信息流和搜索去广告，处理图片及视频水印 | QX 原生拦截和 [redbook_json.js](rewrite/scripts/redbook_json.js) 响应改写 |
+
 ## 使用说明
 
 ### Clash Verge Rev 扩展配置
