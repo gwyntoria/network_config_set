@@ -1,15 +1,8 @@
 /***********************************************
-> 应用名称：墨鱼自用B站去广告脚本
-> 脚本作者：@ddgksf2013
-> 微信账号：墨鱼手记
-> 更新时间：2025-03-31
-> 通知频道：https://t.me/ddgksf2021
-> 贡献投稿：https://t.me/ddgksf2013_bot
-> 问题反馈：ddgksf2013@163.com
-> 特别提醒：如需转载请注明出处，谢谢合作！
+> 更新时间：2026-01-19
 ***********************************************/
 
-const version = "V2.0.122";
+const version = "V2.0.124";
 
 let body = $response.body;
 if (body) {
@@ -108,18 +101,18 @@ if (body) {
               default_selected: 1,
             },
           ),
-            -1 == JSON.stringify(b.data.tab).indexOf("pgc/bangumi_v2")
+            -1 == JSON.stringify(b.data.tab).indexOf("pgc/home")
               ? dataTab.push({
-                  id: 545,
-                  name: "\u52A8\u753B",
-                  uri: "bilibili://pgc/home",
+                  id: 774,
+                  name: "\u756A\u5267",
+                  uri: "bilibili://following/home_activity_tab/6544",
                   tab_id: "bangumi",
                   pos: 3,
                 })
               : dataTab.push({
-                  id: 3502,
+                  id: 545,
                   name: "\u756A\u5267",
-                  uri: "bilibili://pgc/bangumi_v2",
+                  uri: "bilibili://pgc/home",
                   tab_id: "bangumi",
                   pos: 3,
                 }),
@@ -300,6 +293,9 @@ if (body) {
             ((b.duration = 0),
               (b.begin_time = 2240150400),
               (b.end_time = 2240150400));
+        if (a.data && a.data.show)
+          for (let b of a.data.show)
+            ((b.duration = 0), (b.stime = 2240150400), (b.etime = 2240150400));
         body = JSON.stringify(a);
       } catch (a) {
         console.log(`bilibili openad:` + a);
