@@ -202,6 +202,7 @@ const ruleProviderRules = [
   { group: tiktokProxyGroup, providerNames: ["TikTok"] },
   { group: youtubeProxyGroup, providerNames: ["YouTube"] },
   { group: googleProxyGroup, providerNames: ["Google"] },
+  { policy: "DIRECT", providerNames: ["Apple"] },
 ];
 
 // prettier-ignore
