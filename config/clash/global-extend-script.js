@@ -447,18 +447,9 @@ function mergeProxyRules(config, profileName) {
     );
   }
 
-  const matchIndex = oldRules.findIndex(
-    (rule) => typeof rule === "string" && /^\s*MATCH\s*,/i.test(rule),
+  config.rules = uniqueRules(
+    buildRuleProviderRules(config, proxyPolicy).concat(oldRules),
   );
-  const fallbackIndex = matchIndex === -1 ? oldRules.length : matchIndex;
-
-  config.rules = uniqueRules([
-    ...buildRuleProviderRules(config, proxyPolicy),
-    ...oldRules.slice(0, fallbackIndex),
-    "PROCESS-NAME,NeteaseMusic,DIRECT",
-    "PROCESS-NAME,NeteaseMusic Helper,DIRECT",
-    ...oldRules.slice(fallbackIndex),
-  ]);
 }
 
 function getProxyName(proxy) {
