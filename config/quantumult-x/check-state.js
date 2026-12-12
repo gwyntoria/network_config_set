@@ -69,6 +69,7 @@ let result = {
   "Disney": "<b>Disneyᐩ: </b>检测失败，请重试 ❗️",
   "Paramount" : "<b>Paramountᐩ: </b>检测失败，请重试 ❗️",
   "Discovery" : "<b>Discoveryᐩ: </b>检测失败，请重试 ❗️",
+  "Gemini": "<b>Gemini: </b>无法判断 ❓",
   "ChatGPT" : "<b>ChatGPT: </b>检测失败，请重试 ❗️"
   //"Google": "Google 定位: 检测失败，请重试"
 
@@ -82,7 +83,7 @@ const message = {
   testYTB()
   testDazn()
   testParam()
-  let [{ region, status }] = await Promise.all([testDisneyPlus(),testNf(FILM_ID),testDiscovery(),testChatGPT()])
+  let [{ region, status }] = await Promise.all([testDisneyPlus(),testNf(FILM_ID),testDiscovery(),testChatGPT(),testGemini()])
   console.log("NetFlix Result:"+result["Netflix"])
   console.log(`testDisneyPlus: region=${region}, status=${status}`)
   if (status==STATUS_COMING) {
@@ -99,7 +100,7 @@ const message = {
     result["Disney"] = "<b>Disneyᐩ:</b> 检测超时 🚦 "
   }
 
-  let content = "------------------------------"+"</br>"+([result["YouTube"],result["Netflix"],result["Disney"],result["Dazn"],result["Paramount"],result["Discovery"],result["ChatGPT"]]).join("</br></br>")
+  let content = "------------------------------"+"</br>"+([result["YouTube"],result["Netflix"],result["Disney"],result["Dazn"],result["Paramount"],result["Discovery"],result["ChatGPT"],result["Gemini"]]).join("</br></br>")
   content = content + "</br>------------------------------</br>"+"<font color=#CD5C5C >"+"<b>节点</b> ➟ " + $environment.params+ "</font>"
   content =`<p style="text-align: center; font-family: -apple-system; font-size: large; font-weight: thin">` + content + `</p>`
 //  cnt = `<p style="text-align: center; font-family: -apple-system; font-size: large; font-weight: thin">` +'----------------------</br></br>'+result["Disney"]+'</br></br>----------------------</br>'+$environment.params + `</p>`
@@ -110,7 +111,7 @@ $configuration.sendMessage(message).then(resolve => {
     }
     if (resolve.ret) {
       let output=JSON.stringify(resolve.ret[message.content])? JSON.stringify(resolve.ret[message.content]).replace(/\"|\[|\]/g,"").replace(/\,/g," ➟ ") : $environment.params
-      let content = "--------------------------------------</br>"+([result["Dazn"],result["Discovery"],result["Paramount"],result["Disney"],result["ChatGPT"],result["Netflix"],result["YouTube"]]).join("</br></br>")
+      let content = "--------------------------------------</br>"+([result["Dazn"],result["Discovery"],result["Paramount"],result["Disney"],result["ChatGPT"],result["Gemini"],result["Netflix"],result["YouTube"]]).join("</br></br>")
       content = content + "</br>--------------------------------------</br>"+"<font color=#CD5C5C>"+"<b>节点</b> ➟ " + output+ "</font>"
       content =`<p style="text-align: center; font-family: -apple-system; font-size: large; font-weight: thin">` + content + `</p>`
       //$notify(typeof(output),output)
@@ -125,33 +126,9 @@ $configuration.sendMessage(message).then(resolve => {
   });  
   //$done({"title":result["title"],"htmlMessage":content})
 })()
-.finally(() => {
-  
-  $configuration.sendMessage(message).then(resolve => {
-    if (resolve.error) {
-      console.log(resolve.error);
-      $done()
-    }
-    if (resolve.ret) {
-      let output=JSON.stringify(resolve.ret[message.content])? JSON.stringify(resolve.ret[message.content]).replace(/\"|\[|\]/g,"").replace(/\,/g," ➟ ") : $environment.params
-      let content = "--------------------------------------</br>"+([result["Dazn"],result["Discovery"],result["Paramount"],result["Disney"],result["ChatGPT"],result["Netflix"],result["YouTube"]]).join("</br></br>")
-      content = content + "</br>--------------------------------------</br>"+"<font color=#CD5C5C>"+"<b>节点</b> ➟ " + output+ "</font>"
-      content =`<p style="text-align: center; font-family: -apple-system; font-size: large; font-weight: thin">` + content + `</p>`
-      //$notify(typeof(output),output)
-      console.log(output);
-      $done({"title":result["title"],"htmlMessage":content})
-      
-    }
-    //$done();|
-  }, reject => {
-    // Normally will never happen.
-    $done();
-  }); 
-  
-    $done({"title":result["title"],"htmlMessage":`<p style="text-align: center; font-family: -apple-system; font-size: large; font-weight: thin">`+'----------------------</br></br>'+"🚥 检测异常"+'</br></br>----------------------</br>'+ output + `</p>`})
-}
-  );
-
+.catch(() => {
+  $done({ title: result["title"], htmlMessage: "🚥 检测异常" })
+})
 
 async function testDisneyPlus() {
   try {
@@ -613,3 +590,25 @@ function testChatGPT() {
       console.log("ChatGPT-Error"+reason)
       resolve("ChatGPT failed")
     })})}
+
+async function testGemini() {
+  const label = "<b>Gemini: </b>"
+  try {
+    const response = await Promise.race([
+      $task.fetch({ url: "https://gemini.google.com/app?hl=en", opts: opts1 }),
+      timeout(5000)
+    ])
+    const body = response.body || ""
+    if (response.statusCode !== 200 || !body.includes("BardChatUi")) return
+
+    const match = body.match(/"45631641\\?"\s*:\s*(true|false)\b|\b45631641,null,(true|false)\b/)
+    if (!match) return
+    const region = body.match(/"vXmutd":"%\.@\.\\?"([A-Z]{2})\\?"/)
+    const code = region && region[1]
+    const location = code && code !== "ZZ" ? arrow + "⟦" + (flags.get(code) || code) + "⟧" : ""
+    const supported = (match[1] || match[2]) === "true"
+    result["Gemini"] = label + (supported ? "支持" + location + " 🎉" : "未支持" + location + " 🚫")
+  } catch (error) {
+    result["Gemini"] = label + (error === "Timeout" ? "检测超时 🚦" : "检测失败，请重试 ❗️")
+  }
+}
