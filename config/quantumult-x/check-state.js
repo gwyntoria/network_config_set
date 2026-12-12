@@ -5,8 +5,13 @@ Thanks to & modified from
 2. https://github.com/AtlantisGawrGura/Quantumult-X-Scripts/blob/main/media.js
 3. https://github.com/CoiaPrant/MediaUnlock_Test/blob/main/check.sh
 3. https://github.com/Netflixxp/chatGPT/blob/main/chat.sh
+4. https://github.com/KOP-XIAO/QuantumultX/blob/master/Scripts/streaming-ui-check.js
 
 For Quantumult-X 598+ ONLY!!
+
+2026-12-12
+
+- 支持 Gemini 网页版可用性及地区检测
 
 2023-02-14
 
@@ -14,7 +19,7 @@ For Quantumult-X 598+ ONLY!!
 
 [task_local]
 
-event-interaction https://raw.githubusercontent.com/KOP-XIAO/QuantumultX/master/Scripts/streaming-ui-check.js, tag=流媒体-解锁查询, img-url=checkmark.seal.system, enabled=true
+event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-state.js, tag=节点状态检查, img-url=checkmark.seal.system, enabled=true
 
 @XIAO_KOP
 
