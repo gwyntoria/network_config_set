@@ -9,16 +9,16 @@
 # TOTAL: 55
 
 # 国际站代理，共用 API 域下的国际站端点优先匹配。
-HOST,apm-misaka.biliapi.net,proxy
-HOST,p-bstarstatic.akamaized.net,proxy
-HOST,p.bstarstatic.com,proxy
-HOST,upos-bstar-mirrorakam.akamaized.net,proxy
-HOST,upos-bstar1-mirrorakam.akamaized.net,proxy
-HOST,upos-hz-mirrorakam.akamaized.net,proxy
-HOST-SUFFIX,bilibili.tv,proxy
-HOST-SUFFIX,biliintl.com,proxy
-HOST-SUFFIX,dreamcast.hk,proxy
-USER-AGENT,bili-inter*,proxy
+HOST,apm-misaka.biliapi.net,HK
+HOST,p-bstarstatic.akamaized.net,HK
+HOST,p.bstarstatic.com,HK
+HOST,upos-bstar-mirrorakam.akamaized.net,HK
+HOST,upos-bstar1-mirrorakam.akamaized.net,HK
+HOST,upos-hz-mirrorakam.akamaized.net,HK
+HOST-SUFFIX,bilibili.tv,HK
+HOST-SUFFIX,biliintl.com,HK
+HOST-SUFFIX,dreamcast.hk,HK
+USER-AGENT,bili-inter*,HK
 
 # 国内站及相关服务直连。
 HOST-SUFFIX,acg.tv,direct

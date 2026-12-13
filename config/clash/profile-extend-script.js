@@ -87,6 +87,8 @@ const regionProxyGroups = [
 // 主代理组未匹配到时，不把全局脚本生成的地区组或服务组当作主组。
 const managedGroupNames = new Set([
   ...regionProxyGroups.map(({ name }) => name),
+  "🇭🇰 香港",
+  "📺 哔哩哔哩",
   "💳 PayPal",
   "🎵 TikTok",
   "📺 YouTube",

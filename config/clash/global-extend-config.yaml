@@ -23,6 +23,13 @@ rule-providers:
     path: ./rules/NetEaseMusic.yaml
     interval: 86400
 
+  BiliBili:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/bilibili.yaml"
+    path: ./rules/BiliBili.yaml
+    interval: 86400
+
   GameProxy:
     type: http
     behavior: classical

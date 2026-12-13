@@ -12,10 +12,11 @@
  * - proxyRegions：订阅节点的地区排序定义，按地区 ID 排列，越靠前排序优先级越高；未匹配的节点按原顺序排在后面，不按地区筛选。
  * - excludedProxyNameRules：订阅节点黑名单，支持填写地区 ID 或自定义匹配规则对象；命中后一定移除。空数组表示不排除任何节点。
  * - includedProxyNameRules：订阅节点白名单，支持填写地区 ID 或自定义匹配规则对象；非空时只保留命中的订阅节点，空数组表示不限制。黑名单优先于白名单。
- * - regionProxyGroups：美国、日本节点专用代理组，只包含对应地区的订阅节点，手动选择节点。
+ * - regionProxyGroups：美国、日本、香港节点专用代理组，只包含对应地区的订阅节点，手动选择节点。
  * - openaiProxyGroup：AI 专用代理组，在当前 profile 的普通代理组和 US、JP 之间手动选择。
  * - geminiProxyGroup：Gemini 专用代理组，选项与 AI 代理组相同。
  * - tiktokProxyGroup：TikTok 专用代理组，仅在 US、JP 之间手动选择。
+ * - bilibiliProxyGroup：哔哩哔哩默认直连，有香港节点时可切换到香港组。
  * - youtubeProxyGroup：YouTube 专用代理组，选项与 AI 代理组相同。
  * - googleProxyGroup：Google 专用代理组，选项与 AI 代理组相同。
  * - paypalProxyGroup：PayPal 专用代理组，仅在 US、JP 之间手动选择。
@@ -129,7 +130,7 @@ const proxyGroupIconBaseUrl =
   "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color";
 
 // 地区手动选择组：regionId 对应 proxyRegions 中的地区 ID，只包含该地区的真实订阅节点。
-const regionProxyGroups = [
+const defaultRegionProxyGroups = [
   {
     name: "🗽 US",
     regionId: "US",
@@ -141,6 +142,14 @@ const regionProxyGroups = [
     icon: `${proxyGroupIconBaseUrl}/Japan.png`,
   },
 ];
+
+const hongKongProxyGroup = {
+  name: "🇭🇰 香港",
+  regionId: "HK",
+  icon: `${proxyGroupIconBaseUrl}/Hong_Kong.png`,
+};
+
+const regionProxyGroups = [...defaultRegionProxyGroups, hongKongProxyGroup];
 
 const openaiProxyGroup = {
   name: "🔮 AI",
@@ -159,6 +168,13 @@ const tiktokProxyGroup = {
   type: "select",
   icon: `${proxyGroupIconBaseUrl}/TikTok.png`,
   includeMainPolicy: false,
+};
+
+const bilibiliProxyGroup = {
+  name: "📺 哔哩哔哩",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/bilibili.png`,
+  proxies: ["DIRECT", hongKongProxyGroup.name],
 };
 
 const youtubeProxyGroup = {
@@ -184,6 +200,7 @@ const paypalProxyGroup = {
 const selectProxyGroups = [
   paypalProxyGroup,
   tiktokProxyGroup,
+  bilibiliProxyGroup,
   youtubeProxyGroup,
   openaiProxyGroup,
   geminiProxyGroup,
@@ -200,6 +217,7 @@ const ruleProviderRules = [
   { group: geminiProxyGroup, providerNames: ["Gemini"] },
   { group: paypalProxyGroup, providerNames: ["PayPal"] },
   { group: tiktokProxyGroup, providerNames: ["TikTok"] },
+  { group: bilibiliProxyGroup, providerNames: ["BiliBili"] },
   { group: youtubeProxyGroup, providerNames: ["YouTube"] },
   { group: googleProxyGroup, providerNames: ["Google"] },
   { policy: "DIRECT", providerNames: ["Apple"] },
@@ -425,6 +443,12 @@ function resolveProxyPolicy(config, profileName) {
   const groups = getProxyGroups(config);
   const fallbackGroup = groups.find((group) => {
     if (!group || !group.name || !group.type) return false;
+    if (
+      group.name === bilibiliProxyGroup.name ||
+      group.name === hongKongProxyGroup.name
+    ) {
+      return false;
+    }
     return ["select", "url-test", "fallback", "load-balance"].includes(
       group.type,
     );
@@ -594,16 +618,19 @@ function getManagedProxyGroupProxies(
   profileName,
   groupName,
   includeMainPolicy = true,
+  proxies,
 ) {
   const groupNames = new Set(getProxyGroupNames(config));
-  const candidates = [
+  const candidates = proxies ?? [
     ...(includeMainPolicy ? [resolveProxyPolicy(config, profileName)] : []),
-    ...regionProxyGroups.map((regionGroup) => regionGroup.name),
+    ...defaultRegionProxyGroups.map((regionGroup) => regionGroup.name),
   ];
 
   return Array.from(new Set(candidates)).filter(
     (candidate) =>
-      candidate && candidate !== groupName && groupNames.has(candidate),
+      candidate &&
+      candidate !== groupName &&
+      (candidate === "DIRECT" || groupNames.has(candidate)),
   );
 }
 
@@ -618,6 +645,7 @@ function ensureSelectProxyGroup(config, profileName, definition) {
     profileName,
     groupDefinition.name,
     includeMainPolicy,
+    groupDefinition.proxies,
   );
 
   if (proxies.length === 0) {
@@ -681,7 +709,10 @@ function filterAndSortProxyGroupProxies(config) {
   const [firstGroup] = groups;
 
   // 首组的显式成员只保留节点；通过 use 或 include-all 引入的节点不受影响。
-  if (Array.isArray(firstGroup?.proxies)) {
+  if (
+    firstGroup?.name !== bilibiliProxyGroup.name &&
+    Array.isArray(firstGroup?.proxies)
+  ) {
     firstGroup.proxies = firstGroup.proxies.filter((name) =>
       proxyNames.has(name),
     );
