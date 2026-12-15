@@ -70,7 +70,7 @@ async function check([name, probe]) {
     const result = await Promise.race([probe(), timeout(8000)])
     status = result.status || status
     location = locationLabel(result.region)
-    if (probe === testNf && location === locationLabel()) {
+    if ((probe === testNf || result.useIpRegion) && location === locationLabel()) {
       const ipRegion = await Promise.race([
         traceRegion("https://www.cloudflare.com/cdn-cgi/trace"), timeout(2000)
       ]).catch(() => null)
@@ -80,7 +80,7 @@ async function check([name, probe]) {
     status = /timeout|timed out/i.test(String(error?.error || error)) ? "检测超时" : "检测失败"
   }
   const icon = { "支持": "🎉", "完整支持": "🎉", "未支持": "🚫", "支持自制剧集": "⚠️",
-    "检测超时": "🚦", "检测失败": "❗️" }
+    "触发风控": "⚠️", "检测超时": "🚦", "检测失败": "❗️" }
   return "<b>" + name + ":</b> " + status + arrow + location + " " + (icon[status] || "❓")
 }
 
@@ -129,6 +129,9 @@ async function testYTB() {
 
 async function testTikTok() {
   const {body, statusCode} = await get("https://www.tiktok.com/")
+  if (/_wafchallengeid|"slardarClient"\s*:\s*"SlardarWAF"/i.test(body)) {
+    return {status: "触发风控", useIpRegion: true}
+  }
   const context = body?.match(/"webapp\.app-context"\s*:\s*\{[^}]*?"region"\s*:\s*"([A-Z]{2})"/)
   const region = context?.[1]
   if (/TikTok is not available in your (country|region)/i.test(body)) return {region, status: "未支持"}
