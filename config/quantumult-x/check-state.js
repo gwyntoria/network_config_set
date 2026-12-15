@@ -21,8 +21,8 @@ For Quantumult-X 598+ ONLY!!
 配置设置示例：
 
 [task_local]
-# > 流媒体与 AI 解锁查询
-event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-state.js, tag=流媒体与 AI 解锁查询, img-url=checkmark.seal.system, enabled=true
+# > 流媒体与AI服务查询
+event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-state.js, tag=流媒体与AI服务查询, img-url=checkmark.seal.system, enabled=true
 
 @gwyntoria
 
