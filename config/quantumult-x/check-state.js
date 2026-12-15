@@ -46,17 +46,6 @@ const arrow = " ➟ "
 
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.61 Safari/537.36'
 
-// 即将登陆
-const STATUS_COMING = 2
-// 支持解锁
-const STATUS_AVAILABLE = 1
-// 不支持解锁
-const STATUS_NOT_AVAILABLE = 0
-// 检测超时
-const STATUS_TIMEOUT = -1
-// 检测异常
-const STATUS_ERROR = -2
-
 var opts = {
   policy: $environment.params
 };
@@ -67,132 +56,71 @@ var opts1 = {
 };
 
 
-var flags = new Map([[ "AC" , "🇦🇨" ] ,["AE","🇦🇪"], [ "AF" , "🇦🇫" ] , [ "AI" , "🇦🇮" ] , [ "AL" , "🇦🇱" ] , [ "AM" , "🇦🇲" ] , [ "AQ" , "🇦🇶" ] , [ "AR" , "🇦🇷" ] , [ "AS" , "🇦🇸" ] , [ "AT" , "🇦🇹" ] , [ "AU" , "🇦🇺" ] , [ "AW" , "🇦🇼" ] , [ "AX" , "🇦🇽" ] , [ "AZ" , "🇦🇿" ] , ["BA", "🇧🇦"], [ "BB" , "🇧🇧" ] , [ "BD" , "🇧🇩" ] , [ "BE" , "🇧🇪" ] , [ "BF" , "🇧🇫" ] , [ "BG" , "🇧🇬" ] , [ "BH" , "🇧🇭" ] , [ "BI" , "🇧🇮" ] , [ "BJ" , "🇧🇯" ] , [ "BM" , "🇧🇲" ] , [ "BN" , "🇧🇳" ] , [ "BO" , "🇧🇴" ] , [ "BR" , "🇧🇷" ] , [ "BS" , "🇧🇸" ] , [ "BT" , "🇧🇹" ] , [ "BV" , "🇧🇻" ] , [ "BW" , "🇧🇼" ] , [ "BY" , "🇧🇾" ] , [ "BZ" , "🇧🇿" ] , [ "CA" , "🇨🇦" ] , [ "CF" , "🇨🇫" ] , [ "CH" , "🇨🇭" ] , [ "CK" , "🇨🇰" ] , [ "CL" , "🇨🇱" ] , [ "CM" , "🇨🇲" ] , [ "CN" , "🇨🇳" ] , [ "CO" , "🇨🇴" ] , [ "CP" , "🇨🇵" ] , [ "CR" , "🇨🇷" ] , [ "CU" , "🇨🇺" ] , [ "CV" , "🇨🇻" ] , [ "CW" , "🇨🇼" ] , [ "CX" , "🇨🇽" ] , [ "CY" , "🇨🇾" ] , [ "CZ" , "🇨🇿" ] , [ "DE" , "🇩🇪" ] , [ "DG" , "🇩🇬" ] , [ "DJ" , "🇩🇯" ] , [ "DK" , "🇩🇰" ] , [ "DM" , "🇩🇲" ] , [ "DO" , "🇩🇴" ] , [ "DZ" , "🇩🇿" ] , [ "EA" , "🇪🇦" ] , [ "EC" , "🇪🇨" ] , [ "EE" , "🇪🇪" ] , [ "EG" , "🇪🇬" ] , [ "EH" , "🇪🇭" ] , [ "ER" , "🇪🇷" ] , [ "ES" , "🇪🇸" ] , [ "ET" , "🇪🇹" ] , [ "EU" , "🇪🇺" ] , [ "FI" , "🇫🇮" ] , [ "FJ" , "🇫🇯" ] , [ "FK" , "🇫🇰" ] , [ "FM" , "🇫🇲" ] , [ "FO" , "🇫" ] , [ "FR" , "🇫🇷" ] , [ "GA" , "🇬🇦" ] , [ "GB" , "🇬🇧" ] , [ "HK" , "🇭🇰" ] ,["HU","🇭🇺"], [ "ID" , "🇮🇩" ] , [ "IE" , "🇮🇪" ] , [ "IL" , "🇮🇱" ] , [ "IM" , "🇮🇲" ] , [ "IN" , "🇮🇳" ] , [ "IS" , "🇮🇸" ] , [ "IT" , "🇮🇹" ] , [ "JP" , "🇯🇵" ] , [ "KR" , "🇰🇷" ] , [ "LU" , "🇱🇺" ] , [ "MO" , "🇲🇴" ] , [ "MX" , "🇲🇽" ] , [ "MY" , "🇲🇾" ] , [ "NL" , "🇳🇱" ] , [ "PH" , "🇵🇭" ] , [ "RO" , "🇷🇴" ] , [ "RS" , "🇷🇸" ] , [ "RU" , "🇷🇺" ] , [ "RW" , "🇷🇼" ] , [ "SA" , "🇸🇦" ] , [ "SB" , "🇧" ] , [ "SC" , "🇸🇨" ] , [ "SD" , "🇸🇩" ] , [ "SE" , "🇸🇪" ] , [ "SG" , "🇸🇬" ] , [ "TH" , "🇹🇭" ] , [ "TN" , "🇹🇳" ] , [ "TO" , "🇹🇴" ] , [ "TR" , "🇹🇷" ] , [ "TV" , "🇹🇻" ] , [ "TW" , "🇨🇳" ] , [ "UK" , "🇬🇧" ] , [ "UM" , "🇺🇲" ] , [ "US" , "🇺🇸" ] , [ "UY" , "🇺🇾" ] , [ "UZ" , "🇺🇿" ] , [ "VA" , "🇻🇦" ] , [ "VE" , "🇻🇪" ] , [ "VG" , "🇻🇬" ] , [ "VI" , "🇻🇮" ] , [ "VN" , "🇻🇳" ] , [ "ZA" , "🇿🇦"]])
+var flags = new Map([[ "AC" , "🇦🇨" ] ,["AE","🇦🇪"], [ "AF" , "🇦🇫" ] , [ "AI" , "🇦🇮" ] , [ "AL" , "🇦🇱" ] , [ "AM" , "🇦🇲" ] , [ "AQ" , "🇦🇶" ] , [ "AR" , "🇦🇷" ] , [ "AS" , "🇦🇸" ] , [ "AT" , "🇦🇹" ] , [ "AU" , "🇦🇺" ] , [ "AW" , "🇦🇼" ] , [ "AX" , "🇦🇽" ] , [ "AZ" , "🇦🇿" ] , ["BA", "🇧🇦"], [ "BB" , "🇧🇧" ] , [ "BD" , "🇧🇩" ] , [ "BE" , "🇧🇪" ] , [ "BF" , "🇧🇫" ] , [ "BG" , "🇧🇬" ] , [ "BH" , "🇧🇭" ] , [ "BI" , "🇧🇮" ] , [ "BJ" , "🇧🇯" ] , [ "BM" , "🇧🇲" ] , [ "BN" , "🇧🇳" ] , [ "BO" , "🇧🇴" ] , [ "BR" , "🇧🇷" ] , [ "BS" , "🇧🇸" ] , [ "BT" , "🇧🇹" ] , [ "BV" , "🇧🇻" ] , [ "BW" , "🇧🇼" ] , [ "BY" , "🇧🇾" ] , [ "BZ" , "🇧🇿" ] , [ "CA" , "🇨🇦" ] , [ "CF" , "🇨🇫" ] , [ "CH" , "🇨🇭" ] , [ "CK" , "🇨🇰" ] , [ "CL" , "🇨🇱" ] , [ "CM" , "🇨🇲" ] , [ "CN" , "🇨🇳" ] , [ "CO" , "🇨🇴" ] , [ "CP" , "🇨🇵" ] , [ "CR" , "🇨🇷" ] , [ "CU" , "🇨🇺" ] , [ "CV" , "🇨🇻" ] , [ "CW" , "🇨🇼" ] , [ "CX" , "🇨🇽" ] , [ "CY" , "🇨🇾" ] , [ "CZ" , "🇨🇿" ] , [ "DE" , "🇩🇪" ] , [ "DG" , "🇩🇬" ] , [ "DJ" , "🇩🇯" ] , [ "DK" , "🇩🇰" ] , [ "DM" , "🇩🇲" ] , [ "DO" , "🇩🇴" ] , [ "DZ" , "🇩🇿" ] , [ "EA" , "🇪🇦" ] , [ "EC" , "🇪🇨" ] , [ "EE" , "🇪🇪" ] , [ "EG" , "🇪🇬" ] , [ "EH" , "🇪🇭" ] , [ "ER" , "🇪🇷" ] , [ "ES" , "🇪🇸" ] , [ "ET" , "🇪🇹" ] , [ "EU" , "🇪🇺" ] , [ "FI" , "🇫🇮" ] , [ "FJ" , "🇫🇯" ] , [ "FK" , "🇫🇰" ] , [ "FM" , "🇫🇲" ] , [ "FO" , "🇫🇴" ] , [ "FR" , "🇫🇷" ] , [ "GA" , "🇬🇦" ] , [ "GB" , "🇬🇧" ] , [ "HK" , "🇭🇰" ] ,["HU","🇭🇺"], [ "ID" , "🇮🇩" ] , [ "IE" , "🇮🇪" ] , [ "IL" , "🇮🇱" ] , [ "IM" , "🇮🇲" ] , [ "IN" , "🇮🇳" ] , [ "IS" , "🇮🇸" ] , [ "IT" , "🇮🇹" ] , [ "JP" , "🇯🇵" ] , [ "KR" , "🇰🇷" ] , [ "LU" , "🇱🇺" ] , [ "MO" , "🇲🇴" ] , [ "MX" , "🇲🇽" ] , [ "MY" , "🇲🇾" ] , [ "NL" , "🇳🇱" ] , [ "PH" , "🇵🇭" ] , [ "RO" , "🇷🇴" ] , [ "RS" , "🇷🇸" ] , [ "RU" , "🇷🇺" ] , [ "RW" , "🇷🇼" ] , [ "SA" , "🇸🇦" ] , [ "SB" , "🇸🇧" ] , [ "SC" , "🇸🇨" ] , [ "SD" , "🇸🇩" ] , [ "SE" , "🇸🇪" ] , [ "SG" , "🇸🇬" ] , [ "TH" , "🇹🇭" ] , [ "TN" , "🇹🇳" ] , [ "TO" , "🇹🇴" ] , [ "TR" , "🇹🇷" ] , [ "TV" , "🇹🇻" ] , [ "TW" , "🇹🇼" ] , [ "UK" , "🇬🇧" ] , [ "UM" , "🇺🇲" ] , [ "US" , "🇺🇸" ] , [ "UY" , "🇺🇾" ] , [ "UZ" , "🇺🇿" ] , [ "VA" , "🇻🇦" ] , [ "VE" , "🇻🇪" ] , [ "VG" , "🇻🇬" ] , [ "VI" , "🇻🇮" ] , [ "VN" , "🇻🇳" ] , [ "ZA" , "🇿🇦"]])
 
-let result = {
-  "title": '    📺  流媒体与 AI 解锁查询',
-  "YouTube": '<b>YouTube: </b>检测失败，请重试 ❗️',
-  "Netflix": '<b>Netflix: </b>检测失败，请重试 ❗️',
-  "Dazn": "<b>Dazn: </b>检测失败，请重试 ❗️",
-  "Disney": "<b>Disneyᐩ: </b>检测失败，请重试 ❗️",
-  "Paramount" : "<b>Paramountᐩ: </b>检测失败，请重试 ❗️",
-  "Discovery" : "<b>Discoveryᐩ: </b>检测失败，请重试 ❗️",
-  "Gemini": "<b>Gemini: </b>无法判断 ❓",
-  "ChatGPT" : "<b>ChatGPT: </b>检测失败，请重试 ❗️"
-  //"Google": "Google 定位: 检测失败，请重试"
+const support_countryCodes = ["T1","XX","AL","DZ","AD","AO","AG","AR","AM","AU","AT","AZ","BS","BD","BB","BE","BZ","BJ","BT","BA","BW","BR","BG","BF","CV","CA","CL","CO","KM","CR","HR","CY","DK","DJ","DM","DO","EC","SV","EE","FJ","FI","FR","GA","GM","GE","DE","GH","GR","GD","GT","GN","GW","GY","HT","HN","HU","IS","IN","ID","IQ","IE","IL","IT","JM","JP","JO","KZ","KE","KI","KW","KG","LV","LB","LS","LR","LI","LT","LU","MG","MW","MY","MV","ML","MT","MH","MR","MU","MX","MC","MN","ME","MA","MZ","MM","NA","NR","NP","NL","NZ","NI","NE","NG","MK","NO","OM","PK","PW","PA","PG","PE","PH","PL","PT","QA","RO","RW","KN","LC","VC","WS","SM","ST","SN","RS","SC","SL","SG","SK","SI","SB","ZA","ES","LK","SR","SE","CH","TH","TG","TO","TT","TN","TR","TV","UG","AE","US","UY","VU","ZM","BO","BN","CG","CZ","VA","FM","MD","PS","KR","TW","TZ","TL","GB"]
 
+const streaming = [
+  ["DAZN", testDazn], ["Discovery+", testDiscovery], ["Paramount+", testParam],
+  ["Disney+", testDisneyPlus], ["Netflix", testNf], ["YouTube Premium", testYTB],
+  ["TikTok", testTikTok], ["Spotify", testSpotify]
+]
+const ai = [["ChatGPT", testChatGPT], ["Gemini", testGemini], ["Claude", testClaude]]
+
+function locationLabel(region) {
+  const code = String(region || "").toUpperCase()
+  return "⟦" + (flags.get(code) || "未知") + "⟧"
 }
-const message = {
-  action: "get_policy_state",
-  content: $environment.params
-};
 
-;(async () => {
-  testYTB()
-  testDazn()
-  testParam()
-  let [{ region, status }] = await Promise.all([testDisneyPlus(),testNf(FILM_ID),testDiscovery(),testChatGPT(),testGemini()])
-  console.log("NetFlix Result:"+result["Netflix"])
-  console.log(`testDisneyPlus: region=${region}, status=${status}`)
-  if (status==STATUS_COMING) {
-    //console.log(1)
-    result["Disney"] = "<b>Disneyᐩ:</b> 即将登陆 ➟ "+'⟦'+flags.get(region.toUpperCase())+"⟧ ⚠️"
-  } else if (status==STATUS_AVAILABLE){
-    //console.log(2)
-    result["Disney"] = "<b>Disneyᐩ:</b> 支持 ➟ "+'⟦'+flags.get(region.toUpperCase())+"⟧ 🎉"
-    console.log(result["Disney"])
-  } else if (status==STATUS_NOT_AVAILABLE) {
-    //console.log(3)
-    result["Disney"] = "<b>Disneyᐩ:</b> 未支持 🚫 "
-  } else if (status==STATUS_TIMEOUT) {
-    result["Disney"] = "<b>Disneyᐩ:</b> 检测超时 🚦 "
+async function check([name, probe]) {
+  let status = "无法判断", region
+  try {
+    const result = await Promise.race([probe(), timeout(8000)])
+    status = result.status || status
+    region = result.region
+  } catch (error) {
+    status = /timeout|timed out/i.test(String(error?.error || error)) ? "检测超时" : "检测失败"
   }
+  const icon = { "支持": "🎉", "完整支持": "🎉", "未支持": "🚫", "支持自制剧集": "⚠️",
+    "即将登陆": "⚠️", "检测超时": "🚦", "检测失败": "❗️" }
+  return "<b>" + name + ":</b> " + status + arrow + locationLabel(region) + " " + (icon[status] || "❓")
+}
 
-  $configuration.sendMessage(message).then(resolve => {
-    if (resolve.error) {
-      console.log(resolve.error);
-      $done()
-    }
-    if (resolve.ret) {
-      let output=JSON.stringify(resolve.ret[message.content])? JSON.stringify(resolve.ret[message.content]).replace(/\"|\[|\]/g,"").replace(/\,/g," ➟ ") : $environment.params
-      const divider = "--------------------------------------"
-      const streaming = [result.Dazn, result.Discovery, result.Paramount, result.Disney, result.Netflix, result.YouTube]
-      const ai = [result.ChatGPT, result.Gemini]
-      let content = [
-        divider,
-        streaming.join("<br><br>"),
-        divider,
-        ai.join("<br><br>"),
-        divider,
-        "<font color=#CD5C5C><b>节点</b> ➟ " + output + "</font>"
-      ].join("<br>")
-      content =`<p style="text-align: center; font-family: -apple-system; font-size: large; font-weight: thin">` + content + `</p>`
-      //$notify(typeof(output),output)
-      console.log(output);
-      $done({"title":result["title"],"htmlMessage":content})
-      
-    }
-    //$done();|
-  }, reject => {
-    // Normally will never happen.
-    $done();
-  });  
-  //$done({"title":result["title"],"htmlMessage":content})
-})()
-.catch(() => {
-  $done({ title: result["title"], htmlMessage: "🚥 检测异常" })
-})
+async function main() {
+  const policy = $environment.params
+  const node = $configuration.sendMessage({action: "get_policy_state", content: policy})
+    .then(reply => reply.ret?.[policy] || policy).catch(() => policy)
+  const [mediaRows, aiRows, output] = await Promise.all([
+    Promise.all(streaming.map(check)), Promise.all(ai.map(check)),
+    Promise.race([node, timeout(3000)]).catch(() => policy)
+  ])
+  const divider = "--------------------------------------"
+  const content = [divider, ...mediaRows, divider, ...aiRows, divider,
+    "<font color=#CD5C5C><b>节点</b> ➟ " + (Array.isArray(output) ? output.join(arrow) : output) + "</font>"]
+  $done({title: "【流媒体与AI服务查询】",
+    htmlMessage: '<p style="text-align:center;font-family:-apple-system;font-size:large">' + content.join("<br>") + "</p>"})
+}
+
+function timeout(ms) {
+  return new Promise((_, reject) => setTimeout(() => reject("Timeout"), ms))
+}
+
+function get(url, options = opts) {
+  return $task.fetch({url, opts: options, headers: {"User-Agent": UA}})
+}
+
+function header(response, name) {
+  const headers = response.headers || {}
+  return headers[Object.keys(headers).find(key => key.toLowerCase() === name)] || ""
+}
 
 async function testDisneyPlus() {
+  const home = await get(BASE_URL_DISNEY)
+  let region = home.body?.match(/Region: ([A-Za-z]{2})\b/)?.[1]
+  if (home.body?.includes("not available in your region")) return {status: "未支持", region}
+  if (home.statusCode !== 200) return {region}
   try {
-    let { region, cnbl } = await Promise.race([testHomePage(), timeout(7000)])
-    console.log(`homepage: region=${region}, cnbl=${cnbl}`)
-    // 即将登陆
-//  if (cnbl == 2) {
-//    return { region, status: STATUS_COMING }
-//  }
-    let { countryCode, inSupportedLocation, accessToken } = await Promise.race([getLocationInfo(), timeout(7000)])
-    console.log(`getLocationInfo: countryCode=${countryCode}, inSupportedLocation=${inSupportedLocation}`)
-    
-    region = countryCode ?? region
-    console.log( "region:"+region)
-    // 即将登陆
-    if (inSupportedLocation === false || inSupportedLocation === 'false') {
-      return { region, status: STATUS_COMING }
-    } else {
-      // 支持解锁
-      return { region, status: STATUS_AVAILABLE }
-    }
-
-   let support = await Promise.race([testPublicGraphqlAPI(accessToken), timeout(7000)])
-      if (!support) {
-      return { status: STATUS_NOT_AVAILABLE }
-    }
-    // 支持解锁
-    return { region, status: STATUS_AVAILABLE }
-    
-  } catch (error) {
-    console.log("error:"+error)
-    
-    // 不支持解锁
-    if (error === 'Not Available') {
-      console.log("不支持")
-      return { status: STATUS_NOT_AVAILABLE }
-    }
-    
-    // 检测超时
-    if (error === 'Timeout') {
-      return { status: STATUS_TIMEOUT }
-    }
-    
-    return { status: STATUS_ERROR }
-  } 
-  
-}
-
-function getLocationInfo() {
-  return new Promise((resolve, reject) => {
-    let opts0 = {
+    const request = {
       url: 'https://disney.api.edge.bamgrid.com/graph/v1/device/graphql',
       method: "POST",
       opts: opts,
@@ -223,197 +151,33 @@ function getLocationInfo() {
         },
       }),
     }
-    
-    $task.fetch(opts0).then(response => {
-      let data = response.body
-      console.log("locationinfo:"+response.statusCode)
-      if (response.statusCode !== 200) {
-        console.log('getLocationInfo: ' + data)
-        reject('Not Available')
-        return
-      } else {
-        let {
-          token: { accessToken },
-          session: {
-            inSupportedLocation,
-            location: { countryCode },
-      },
-      } = JSON.parse(data)?.extensions?.sdk
-        resolve({ inSupportedLocation, countryCode, accessToken })
-      }
-    }, reason => {
-      reject('Error')
-      return
-    })
-  })
-}
-
-function testHomePage() {
-  return new Promise((resolve, reject) => {
-    let opts0 = {
-      url: 'https://www.disneyplus.com/',
-      opts: opts,
-      headers: {
-        'Accept-Language': 'en',
-        'User-Agent': UA,
-      },
-    }
-    $task.fetch(opts0).then(response => {
-      let data = response.body
-      console.log("DisneyPlus: homepage"+response.statusCode)
-      if (response.statusCode !== 200 || data.indexOf('not available in your region') !== -1) {
-        reject('Not Available')
-        return
-      } else {
-        let match = data.match(/Region: ([A-Za-z]{2})[\s\S]*?CNBL: ([12])/)
-        if (!match) {
-          resolve({ region: '', cnbl: '' })
-          return
-        } else {
-          let region = match[1]
-          let cnbl = match[2]
-          //console.log("homepage"+region+cnbl)
-          resolve({ region, cnbl })
-        }
-      }
-    }, reason => {
-      reject('Error')
-      return
-    })
-  })
-}
-
-function testPublicGraphqlAPI(accessToken) {
-  return new Promise((resolve, reject) => {
-    let opts = {
-      url: 'https://disney.api.edge.bamgrid.com/v1/public/graphql',
-      headers: {
-        'Accept-Language': 'en',
-        Authorization: accessToken,
-        'Content-Type': 'application/json',
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.71 Safari/537.36',
-      },
-      body: JSON.stringify({
-        query:
-          'query($preferredLanguages: [String!]!, $version: String) {globalization(version: $version) { uiLanguage(preferredLanguages: $preferredLanguages) }}',
-        variables: { version: '1.5.0', preferredLanguages: ['en'] },
-      }),
-    }
-
-    $task.fetch(opts).then( response => {
-
-      resolve(response.status === 200)
-    }, reason => {
-        reject('Error')
-        return
-    })
-  })
-}
-
-function timeout(delay = 5000) {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      reject('Timeout')
-    }, delay)
-  })
-}
-
-
-function testNf(filmId) {
-  return new Promise((resolve, reject) =>{
-    let option = {
-      url: BASE_URL + filmId,
-      opts: opts,
-      timeout: 5200,
-      headers: {
-        'User-Agent':
-        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.61 Safari/537.36',
-      },
-    }
-    $task.fetch(option).then(response => {
-      //$notify("nf:"+response.statusCode)
-      console.log("nf:"+response.statusCode)
-      if (response.statusCode === 404) {
-        
-        result["Netflix"] = "<b>Netflix: </b>支持自制剧集 ⚠️"
-        console.log("nf:"+result["Netflix"])
-        resolve('Not Found')
-        return 
-      } else if (response.statusCode === 403) {
-        
-        //console.log("nfnf")
-        result["Netflix"] = "<b>Netflix: </b>未支持 🚫"
-        console.log("nf:"+result["Netflix"])
-        //$notify("nf:"+result["Netflix"])
-        resolve('Not Available')
-        return
-      } else if (response.statusCode === 200) {
-        let url = response.headers['X-Originating-URL']
-        let region = url.split('/')[3]
-        region = region.split('-')[0]
-        if (region == 'title') {
-          region = 'us'
-        }
-        console.log("nf:"+region)
-        result["Netflix"] = "<b>Netflix: </b>完整支持"+arrow+ "⟦"+flags.get(region.toUpperCase())+"⟧ 🎉"
-        //$notify("nf:"+result["Netflix"])
-        resolve("nf:"+result["Netflix"])
-        return 
-      }
-      resolve("Netflix Test Error")
-    }, reason => {
-      result["Netflix"] = "<b>Netflix: </b>检测超时 🚦"
-      console.log(result["Netflix"])
-      resolve("timeout")
-    }
-    )
+    const response = await Promise.race([$task.fetch(request), timeout(5000)])
+    const session = JSON.parse(response.body).extensions?.sdk?.session
+    region = session?.location?.countryCode || region
+    const available = String(session?.inSupportedLocation)
+    return {region, status: available === "true" ? "支持" : available === "false" ? "即将登陆" : null}
+  } catch (error) {
+    return {region, status: error === "Timeout" ? "检测超时" : "检测失败"}
   }
-  )
 }
 
-function testYTB() { 
-    let option = {
-      url: BASE_URL_YTB,
-      opts: opts,
-      timeout: 2800,
-      headers: {
-        'User-Agent':
-        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.61 Safari/537.36'
-      },
-    }
-    $task.fetch(option).then(response=> {
-      let data = response.body
-      console.log("ytb:"+response.statusCode)
-      if (response.statusCode !== 200) {
-        //reject('Error')
-        result["YouTube"] = "<b>YouTube Premium: </b>检测失败 ❗️"
-      } else if (data.indexOf('Premium is not available in your country') !== -1) {
-          //resolve('Not Available')
-        result["YouTube"] = "<b>YouTube Premium: </b>未支持 🚫"
-      } else if (data.indexOf('Premium is not available in your country') == -1) {//console.log(data.split("countryCode")[1])
-      let region = ''
-      let re = new RegExp('"GL":"(.*?)"', 'gm')
-      let ret = re.exec(data)
-      if (ret != null && ret.length === 2) {
-        region = ret[1]
-      } else if (data.indexOf('www.google.cn') !== -1) {
-        region = 'CN'
-      } else {
-        region = 'US'
-      }
-      //resolve(region)
-      result["YouTube"] = "<b>YouTube Premium: </b>支持 "+arrow+ "⟦"+flags.get(region.toUpperCase())+"⟧ 🎉"
-      console.log("ytb:"+region+ result["YouTube"])
-      }
-    }, reason => {
-      result["YouTube"] = "<b>YouTube Premium: </b>检测超时 🚦"
-      //resolve("timeout")
-    })
+async function testNf() {
+  const response = await get(BASE_URL + FILM_ID)
+  const url = header(response, "x-originating-url")
+  const region = url.match(/^https?:\/\/[^/]+\/([a-z]{2})(?:-[a-z]+)?\/title\//i)?.[1]
+  return {region, status: {200: "完整支持", 404: "支持自制剧集", 403: "未支持"}[response.statusCode]}
 }
 
-function testDazn() { 
-  
-  const extra =`{
+async function testYTB() {
+  const {body, statusCode} = await get(BASE_URL_YTB)
+  const region = body?.match(/"GL"\s*:\s*"([A-Z]{2})"/)?.[1]
+  if (statusCode !== 200) return {region}
+  if (body.includes("Premium is not available in your country")) return {region, status: "未支持"}
+  return {region, status: /YouTube Premium|YOUTUBE_PREMIUM/i.test(body) ? "支持" : null}
+}
+
+async function testDazn() {
+  const extra = `{
     "LandingPageKey":"generic",
     "Platform":"web",
     "PlatformAttributes":{},
@@ -421,7 +185,7 @@ function testDazn() {
     "PromoCode":"",
     "Version":"2"
   }`
-  let option = {
+  const option = {
     url: BASE_URL_Dazn,
     method: "POST",
     opts: opts,
@@ -434,194 +198,81 @@ function testDazn() {
     body: extra
   }
 
-  $task.fetch(option).then(response=> {
-    let data = response.body
-    //data = extra
-    let header = JSON.stringify(response.headers)
-    console.log("Dazn:"+response.statusCode)
-    //console.log("Dazn:"+data)
-    //$done(data)
-    if (response.statusCode !== 200) {
-      //reject('Error')
-      result["Dazn"] = "<b>Dazn: </b>检测失败 ❗️"
-    } else if (response.statusCode == 200) {//console.log(data.split("countryCode")[1])
-      //console.log(data)
-      let region = ''
-      let re = new RegExp('"GeolocatedCountry":"(.*?)"', 'gm')
-      let ret = re.exec(data)
-      if (ret != null && ret.length === 2) {
-        region = ret[1]
-        result["Dazn"] = "<b>Dazn: </b>支持 "+arrow+ "⟦"+flags.get(region.toUpperCase())+"⟧ 🎉"
-      } else {
-        result["Dazn"] = "<b>Dazn: </b>未支持 🚫"
-
-      }
-      //resolve(region)
-            console.log("Dazn:"+region+ result["Dazn"])
-    }
-  }, reason => {
-    result["Dazn"] = "<b>Dazn: </b>检测超时 🚦"
-    //resolve("timeout")
-  })
+  const {body, statusCode} = await $task.fetch(option)
+  const region = body?.match(/"GeolocatedCountry"\s*:\s*"([a-z]{2})"/i)?.[1]
+  return {region, status: statusCode === 200 ? (region ? "支持" : "未支持") : null}
 }
 
-function testParam() { 
-  let option = {
-    url: BASE_URL_Param,
-    opts: opts1,
-    timeout: 2800,
-    headers: {
-      'User-Agent':
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.61 Safari/537.36'
-    },
-  }
-  $task.fetch(option).then(response=> {
-    //let data = response.body
-    console.log("Paramountᐩ:"+response.statusCode)
-    if (response.statusCode == 200) {
-      //reject('Error')
-      result["Paramount"] = "<b>Paramountᐩ: </b>支持 🎉 "
-    } else if (response.statusCode == 302) {
-      //resolve('Not Available')
-      result["Paramount"] = "<b>Paramountᐩ: </b>未支持 🚫"
-    } 
-      console.log("Paramountᐩ:"+ result["Paramount"])
-  }, reason => {
-    result["Paramount"] = "<b>Paramountᐩ: </b>检测超时 🚦"
-    //resolve("timeout")
-  })
+async function testDiscovery() {
+  const auth = await get(BASE_URL_Discovery_token, opts1)
+  const token = JSON.parse(auth.body).data.attributes.token
+  if (!token) return {}
+  const response = await $task.fetch({url: BASE_URL_Discovery, opts: opts1,
+    headers: {"User-Agent": UA, Cookie: "st=" + token}})
+  const region = JSON.parse(response.body).data?.attributes?.currentLocationTerritory
+  return {region, status: region ? (region.toLowerCase() === "us" ? "支持" : "未支持") : null}
 }
 
+async function testParam() {
+  const response = await get(BASE_URL_Param, opts1)
+  const path = header(response, "location").replace(/^https?:\/\/[^/]+/i, "")
+  const region = path.match(/^\/([a-z]{2})\//i)?.[1] ||
+    response.body?.match(/"userCountry"\s*:\s*"([a-z]{2})"/i)?.[1]
+  if (/^\/intl(?:\/|$)/.test(path)) return {region, status: "未支持"}
+  const page = region && path ? await get(BASE_URL_Param + path.slice(1)) : response
+  return {region, status: page.statusCode === 200 && /<title[^>]*>[^<]*Paramount\+/i.test(page.body) ? "支持" : null}
+}
 
-function testDiscovery() {
-  return new Promise((resolve, reject) =>{
-    let option = {
-      url: BASE_URL_Discovery_token,
-      opts: opts1,
-      timeout: 2800,
-      headers: {
-        'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.87 Safari/537.36'
-      },
-      verify: false
-    }
-    $task.fetch(option).then(response=> {
-      console.log("GetToken:"+response.statusCode)
-      if(response.statusCode == 200) {
-      let data = JSON.parse(response.body)
-      console.log(data)
-      let token = data["data"]["attributes"]["token"]
-      const cookievalid =`_gcl_au=1.1.858579665.1632206782; _rdt_uuid=1632206782474.6a9ad4f2-8ef7-4a49-9d60-e071bce45e88; _scid=d154b864-8b7e-4f46-90e0-8b56cff67d05; _pin_unauth=dWlkPU1qWTRNR1ZoTlRBdE1tSXdNaTAwTW1Nd0xUbGxORFV0WWpZMU0yVXdPV1l6WldFeQ; _sctr=1|1632153600000; aam_fw=aam%3D9354365%3Baam%3D9040990; aam_uuid=24382050115125439381416006538140778858; st=${token}; gi_ls=0; _uetvid=a25161a01aa711ec92d47775379d5e4d; AMCV_BC501253513148ED0A490D45%40AdobeOrg=-1124106680%7CMCIDTS%7C18894%7CMCMID%7C24223296309793747161435877577673078228%7CMCAAMLH-1633011393%7C9%7CMCAAMB-1633011393%7CRKhpRz8krg2tLO6pguXWp5olkAcUniQYPHaMWWgdJ3xzPWQmdj0y%7CMCOPTOUT-1632413793s%7CNONE%7CvVersion%7C5.2.0; ass=19ef15da-95d6-4b1d-8fa2-e9e099c9cc38.1632408400.1632406594`
-      let option1 = {
-        url: BASE_URL_Discovery,
-        opts: opts1,
-        timeout: 2800,
-        headers: {
-          'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.87 Safari/537.36',
-          "Cookie": cookievalid,
-        },
-        ciphers: "DEFAULT@SECLEVEL=1",
-        verify: false
-      }
-      $task.fetch(option1).then(response=> {
-        console.log("Discovery+ Check:"+response.statusCode)
-        let data = JSON.parse(response.body)
-        let locationd = data["data"]["attributes"]["currentLocationTerritory"]
-        if (locationd == "us") {
-          result["Discovery"] = "<b>Discoveryᐩ: </b>支持 🎉 "
-          console.log("支持Discoveryᐩ")
-          resolve("支持Discoveryᐩ")
-          return
-        } else {
-          result["Discovery"] = "<b>Discoveryᐩ: </b>未支持 🚫"
-          console.log("不支持Discoveryᐩ")
-          resolve("不支持Discoveryᐩ")
-          return
-        }
-      }, reason => {
-        console.log("Check-Error"+reason)
-        resolve("discovery failed")
-      })
-    } else {
-      console.log("GetToken-Error"+reason)
-      resolve("discovery failed")
-    }
-    }, reason => {
-      console.log("GetToken-Error"+reason)
-      resolve("discovery failed")
-    })})}
+async function testTikTok() {
+  const {body, statusCode} = await get("https://www.tiktok.com/")
+  const context = body?.match(/"webapp\.app-context"\s*:\s*\{[^}]*?"region"\s*:\s*"([A-Z]{2})"/)
+  const region = context?.[1]
+  if (/TikTok is not available in your (country|region)/i.test(body)) return {region, status: "未支持"}
+  return {region, status: statusCode === 200 && body.includes('"webapp.app-context"') ? "支持" : null}
+}
 
+async function testSpotify() {
+  const [player, signup] = await Promise.all([
+    get("https://open.spotify.com/"),
+    get("https://www.spotify.com/signup/", opts1).catch(() => null)
+  ])
+  const region = signup && header(signup, "location").match(/\/([a-z]{2})(?:-[a-z]+)?\/signup\//i)?.[1]
+  if (/Spotify is (?:currently )?not available in your country/i.test(player.body)) return {region, status: "未支持"}
+  return {region, status: player.statusCode === 200 && /<title[^>]*>[^<]*Spotify/i.test(player.body) ? "支持" : null}
+}
 
-// openai test
+async function traceRegion(url) {
+  const response = await get(url, opts1)
+  return response.body?.match(/^loc=([A-Z]{2})\s*$/m)?.[1]
+}
 
-support_countryCodes=["T1","XX","AL","DZ","AD","AO","AG","AR","AM","AU","AT","AZ","BS","BD","BB","BE","BZ","BJ","BT","BA","BW","BR","BG","BF","CV","CA","CL","CO","KM","CR","HR","CY","DK","DJ","DM","DO","EC","SV","EE","FJ","FI","FR","GA","GM","GE","DE","GH","GR","GD","GT","GN","GW","GY","HT","HN","HU","IS","IN","ID","IQ","IE","IL","IT","JM","JP","JO","KZ","KE","KI","KW","KG","LV","LB","LS","LR","LI","LT","LU","MG","MW","MY","MV","ML","MT","MH","MR","MU","MX","MC","MN","ME","MA","MZ","MM","NA","NR","NP","NL","NZ","NI","NE","NG","MK","NO","OM","PK","PW","PA","PG","PE","PH","PL","PT","QA","RO","RW","KN","LC","VC","WS","SM","ST","SN","RS","SC","SL","SG","SK","SI","SB","ZA","ES","LK","SR","SE","CH","TH","TG","TO","TT","TN","TR","TV","UG","AE","US","UY","VU","ZM","BO","BN","CG","CZ","VA","FM","MD","PS","KR","TW","TZ","TL","GB"]
+async function testClaude() {
+  const [page, region] = await Promise.all([
+    get("https://claude.ai/login", opts1),
+    traceRegion("https://claude.ai/cdn-cgi/trace").catch(() => null)
+  ])
+  if (/unsupported-country|unavailable-in-your-region/i.test(header(page, "location")) ||
+      /Claude is (?:currently )?not available in your (country|region)/i.test(page.body)) return {region, status: "未支持"}
+  return {region, status: page.statusCode === 200 && /<title[^>]*>[^<]*Claude/i.test(page.body) ? "支持" : null}
+}
 
-function testChatGPT() {
-  return new Promise((resolve, reject) =>{
-    let option = {
-      url: BASE_URL_GPT,
-      opts: opts1,
-      timeout: 2800,
-    }
-    $task.fetch(option).then(response=> {
-      let resp = JSON.stringify(response)
-      console.log("ChatGPT Main Test")
-      let jdg = resp.indexOf("text/plain")
-      if(jdg == -1) {
-      let option1 = {
-        url: Region_URL_GPT,
-        opts: opts1,
-        timeout: 2800,
-      }
-      $task.fetch(option1).then(response=> {
-        console.log("ChatGPT Region Test")
-        let region = response.body.split("loc=")[1].split("\n")[0]
-        console.log("ChatGPT Region: "+region)
-        let res = support_countryCodes.indexOf(region)
-        if (res != -1) {
-          result["ChatGPT"] = "<b>ChatGPT: </b>支持 "+arrow+ "⟦"+flags.get(region.toUpperCase())+"⟧ 🎉"
-          console.log("支持 ChatGPT")
-          resolve("支持 ChatGPT")
-          return
-        } else {
-          result["ChatGPT"] = "<b>ChatGPT: </b>未支持 🚫"
-          console.log("不支持 ChatGPT")
-          resolve("不支持 ChatGPT")
-          return
-        }
-      }, reason => {
-        console.log("Check-Error"+reason)
-        resolve("ChatGPT failed")
-      })
-    } else {
-      result["ChatGPT"] = "<b>ChatGPT: </b>未支持 🚫"
-      console.log("不支持 ChatGPT")
-      resolve("不支持 ChatGPT")
-    }
-    }, reason => {
-      console.log("ChatGPT-Error"+reason)
-      resolve("ChatGPT failed")
-    })})}
+async function testChatGPT() {
+  const response = await get(BASE_URL_GPT, opts1)
+  if (JSON.stringify(response).includes("text/plain")) return {status: "未支持"}
+  const region = await traceRegion(Region_URL_GPT)
+  return {region, status: region ? (support_countryCodes.includes(region) ? "支持" : "未支持") : null}
+}
 
 async function testGemini() {
-  const label = "<b>Gemini: </b>"
-  try {
-    const response = await Promise.race([
-      $task.fetch({ url: "https://gemini.google.com/app?hl=en", opts: opts1 }),
-      timeout(5000)
-    ])
-    const body = response.body || ""
-    if (response.statusCode !== 200 || !body.includes("BardChatUi")) return
-
-    const match = body.match(/"45631641\\?"\s*:\s*(true|false)\b|\b45631641,null,(true|false)\b/)
-    if (!match) return
-    const region = body.match(/"vXmutd":"%\.@\.\\?"([A-Z]{2})\\?"/)
-    const code = region && region[1]
-    const location = code && code !== "ZZ" ? arrow + "⟦" + (flags.get(code) || code) + "⟧" : ""
-    const supported = (match[1] || match[2]) === "true"
-    result["Gemini"] = label + (supported ? "支持" + location + " 🎉" : "未支持" + location + " 🚫")
-  } catch (error) {
-    result["Gemini"] = label + (error === "Timeout" ? "检测超时 🚦" : "检测失败，请重试 ❗️")
-  }
+  const {body, statusCode} = await get("https://gemini.google.com/app?hl=en", opts1)
+  if (statusCode !== 200 || !body.includes("BardChatUi")) return {}
+  const match = body.match(/"45631641\\?"\s*:\s*(true|false)\b|\b45631641,null,(true|false)\b/)
+  const region = body.match(/"vXmutd":"%\.@\.\\?"([A-Z]{2})\\?"/)
+  const code = region && region[1]
+  return {region: code, status: match ? ((match[1] || match[2]) === "true" ? "支持" : "未支持") : null}
 }
+
+main().catch(error => {
+  console.log(String(error))
+  $done()
+})
