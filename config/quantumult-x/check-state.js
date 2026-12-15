@@ -161,8 +161,34 @@ async function testChatGPT() {
 }
 
 async function testGemini() {
-  const {body, statusCode} = await get("https://gemini.google.com/app?hl=en", opts1)
-  if (statusCode !== 200 || !body.includes("BardChatUi")) return {}
+  let url = "https://gemini.google.com/app?hl=en"
+  const cookies = new Map()
+  let response
+  for (let hop = 0; hop <= 5; hop++) {
+    const headers = {"User-Agent": UA}
+    const origin = url.split("/", 3).join("/")
+    const pairs = [...cookies.values()].filter(c => !c.origin || c.origin === origin)
+    if (pairs.length) headers.Cookie = pairs.map(c => c.pair).join("; ")
+    response = await $task.fetch({url, opts: opts1, headers})
+    if (![301, 302, 303, 307, 308].includes(response.statusCode)) break
+    const next = header(response, "location")
+    if (hop === 5) return /\/sorry\//.test(url) || next.startsWith("https://www.google.com/sorry/") ? {status: "触发风控"} : {}
+    if (!/^https:\/\/(?:gemini\.google\.com\/app|www\.google\.com\/sorry\/index)(?:\?|$)/.test(next)) return {}
+    for (const raw of [].concat(header(response, "set-cookie"))) {
+      for (const cookie of raw.split(/,\s*(?=[^;,=\s]+=)/)) {
+        const pair = cookie.split(";")[0].trim()
+        if (!pair.includes("=")) continue
+        const shared = /;\s*domain=\.?google\.com\s*(?:;|$)/i.test(cookie)
+        cookies.set(pair.split("=")[0], {pair, origin: shared ? null : origin})
+      }
+    }
+    url = next
+  }
+  const {body, statusCode} = response
+  if (url.startsWith("https://www.google.com/sorry/") || /id=["']captcha-form["']/i.test(body)) {
+    return {status: "触发风控"}
+  }
+  if (statusCode !== 200 || !body?.includes("BardChatUi")) return {}
   const match = body.match(/"45631641\\?"\s*:\s*(true|false)\b|\b45631641,null,(true|false)\b/)
   const region = body.match(/"vXmutd":"%\.@\.\\?"([A-Z]{2})\\?"/)
   const code = region && region[1]
