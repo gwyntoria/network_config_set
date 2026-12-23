@@ -80,6 +80,7 @@ async function check([name, probe]) {
     status = /timeout|timed out/i.test(String(error?.error || error)) ? "检测超时" : "检测失败"
   }
   const icon = { "支持": "🎉", "完整支持": "🎉", "未支持": "🚫", "支持自制剧集": "⚠️",
+    "地区支持": "🌐", "地区未支持": "🚫", "仅限 Workspace": "⚠️",
     "触发风控": "⚠️", "检测超时": "🚦", "检测失败": "❗️" }
   return "<b>" + name + ":</b> " + status + arrow + location + " " + (icon[status] || "❓")
 }
@@ -192,7 +193,25 @@ async function testGemini() {
   const match = body.match(/"45631641\\?"\s*:\s*(true|false)\b|\b45631641,null,(true|false)\b/)
   const region = body.match(/"vXmutd":"%\.@\.\\?"([A-Z]{2})\\?"/)
   const code = region && region[1]
-  return {region: code, status: match ? ((match[1] || match[2]) === "true" ? "支持" : "未支持") : null}
+  if (/Gemini (?:isn['’]t|is not) (?:currently |yet )?(?:supported|available) in your (?:country|region)/i.test(body)) {
+    return {region: code, status: "未支持"}
+  }
+  if (match) return {region: code, status: (match[1] || match[2]) === "true" ? "支持" : "未支持"}
+
+  // Gemini 网页版开放地区（中国大陆单独判断）https://support.google.com/gemini/answer/13575153
+  const webRegions = (
+    "AD AE AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BZ " +
+    "CA CC CD CF CG CH CI CK CL CM CO CR CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR " +
+    "GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IS IT " +
+    "JE JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN " +
+    "MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS " +
+    "PT PW PY QA RE RO RS RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SZ TC TD TF TG TH TJ TK TL " +
+    "TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW"
+  ).split(" ")
+  if (code === "CN") return {region: code, status: "仅限 Workspace"}
+  if (webRegions.includes(code)) return {region: code, status: "地区支持"}
+  if (["BY", "CU", "IR", "KP", "RU", "SY"].includes(code)) return {region: code, status: "地区未支持"}
+  return {region: code}
 }
 
 main().catch(error => {
