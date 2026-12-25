@@ -2,6 +2,7 @@
 Quantumult X · 网络质量检测
 添加下方远程任务后，在隧道运行时长按节点或策略执行。
 每次下载 1 MB 测速文件，另有小请求开销。耗时包含 HTTP 响应体传输。
+每个服务连续请求三次，颜色按后两次成功请求的平均耗时判断。1/2 表示后两次仅一次成功。
 
 [task_local]
 event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-quality.js, tag=网络质量检测, img-url=speedometer.system, enabled=true
@@ -76,9 +77,24 @@ function median(results) {
   return (times.length % 2 ? times[mid] : Math.round((times[mid - 1] + times[mid]) / 2)) + " ms"
 }
 
-function serviceRow({name, ms, error}) {
+async function checkService(service) {
+  const first = await measure(service, 3000)
+  const second = await measure(service, 3000)
+  const third = await measure(service, 3000)
+  const samples = [second, third].filter(result => !result.error)
+  const row = {name: first.name, first: first.error || first.ms}
+  if (!samples.length) {
+    return {...row, error: second.error === third.error ? second.error : "均失败"}
+  }
+  const ms = Math.round(samples.reduce((sum, result) => sum + result.ms, 0) / samples.length)
+  return {...row, ms, partial: samples.length === 1}
+}
+
+function serviceRow({name, first, ms, error, partial}) {
+  const prefix = "<b>" + name + "</b>　" + first + " → "
+  if (error) return prefix + error + " ❌"
   const icon = ms <= 200 ? "🟢" : ms <= 400 ? "🟡" : ms <= 800 ? "🟠" : "🔴"
-  return "<b>" + name + "</b>　" + (error ? error + " ❌" : ms + " ms " + icon)
+  return prefix + ms + " " + icon + (partial ? " (1/2)" : "")
 }
 
 async function nodeName() {
@@ -97,14 +113,15 @@ async function nodeName() {
 async function main() {
   if (!policy) return $done({title: "网络质量检测", htmlMessage: "请长按节点或策略运行"})
   const node = nodeName()
-  const results = await Promise.all(services.map(service => measure(service, 3000)))
+  const results = await Promise.all(services.map(checkService))
   const stats = await stability()
   const speed = await measure(download, 5000)
   const label = String(await node).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   const divider = "────────────────"
   const lines = [
+    "<b>首次 → 后续均值（ms）</b>",
     ...results.map(serviceRow), divider,
-    "响应中位数　" + median(results),
+    "后续均值的中位数　" + median(results),
     "<b>Cloudflare 稳定性</b>", ...stats,
     "下载速度　" + (speed.error || (speed.ms > 0 ? (1000 / speed.ms).toFixed(2) + " MB/s" : "计时异常")),
     divider, "<b>节点</b> ➟ " + label
