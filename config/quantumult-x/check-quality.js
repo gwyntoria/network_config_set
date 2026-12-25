@@ -1,7 +1,7 @@
 /*
 Quantumult X · 网络质量检测
 添加下方远程任务后，在隧道运行时长按节点或策略执行。
-每次下载 1 MB 测速文件，另有小请求开销。耗时包含 HTTP 响应体传输。
+耗时包含 HTTP 响应体传输。
 每个服务连续请求三次，颜色按后两次成功请求的平均耗时判断。1/2 表示后两次仅一次成功。
 
 [task_local]
@@ -18,7 +18,6 @@ const services = [
   ["Gemini", "https://gemini.google.com/robots.txt", 200],
   cloudflare
 ]
-const download = ["下载", "https://speed.cloudflare.com/__down?bytes=1000000", 200]
 
 function timeout(ms) {
   return new Promise((_, reject) => setTimeout(() => reject("Timeout"), ms))
@@ -36,9 +35,6 @@ async function measure([name, url, expected], limit) {
     ])
     const ms = Date.now() - start
     if (response.statusCode !== expected) return {name, error: "HTTP " + response.statusCode}
-    if (url === download[1] && response.bodyBytes?.byteLength !== 1000000) {
-      return {name, error: "无法确认 1 MB"}
-    }
     return {name, ms}
   } catch (error) {
     return {name, error: /timeout|timed out/i.test(String(error?.error || error)) ? "超时" : "请求失败"}
@@ -115,7 +111,6 @@ async function main() {
   const node = nodeName()
   const results = await Promise.all(services.map(checkService))
   const stats = await stability()
-  const speed = await measure(download, 5000)
   const label = String(await node).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   const divider = "────────────────"
   const lines = [
@@ -123,7 +118,6 @@ async function main() {
     ...results.map(serviceRow), divider,
     "后续均值的中位数　" + median(results),
     "<b>Cloudflare 稳定性</b>", ...stats,
-    "下载速度　" + (speed.error || (speed.ms > 0 ? (1000 / speed.ms).toFixed(2) + " MB/s" : "计时异常")),
     divider, "<b>节点</b> ➟ " + label
   ]
   $done({
