@@ -1,11 +1,11 @@
 /*
-Quantumult X · 网络质量检测
+Quantumult X · 节点连接质量
 添加下方远程任务后，在隧道运行时长按节点或策略执行。
 耗时包含 HTTP 响应体传输。
-每个服务连续请求三次，颜色按后两次成功请求的平均耗时判断。1/2 表示后两次仅一次成功。
+每个服务请求一次，指定策略时包含 TCP 和 TLS 握手。Cloudflare 稳定性另行采样。
 
 [task_local]
-event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-quality.js, tag=网络质量检测, img-url=speedometer.system, enabled=true
+event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-quality.js, tag=节点连接质量, img-url=speedometer.system, enabled=true
 */
 
 const policy = $environment.params
@@ -73,24 +73,11 @@ function median(results) {
   return (times.length % 2 ? times[mid] : Math.round((times[mid - 1] + times[mid]) / 2)) + " ms"
 }
 
-async function checkService(service) {
-  const first = await measure(service, 3000)
-  const second = await measure(service, 3000)
-  const third = await measure(service, 3000)
-  const samples = [second, third].filter(result => !result.error)
-  const row = {name: first.name, first: first.error || first.ms}
-  if (!samples.length) {
-    return {...row, error: second.error === third.error ? second.error : "均失败"}
-  }
-  const ms = Math.round(samples.reduce((sum, result) => sum + result.ms, 0) / samples.length)
-  return {...row, ms, partial: samples.length === 1}
-}
-
-function serviceRow({name, first, ms, error, partial}) {
-  const prefix = "<b>" + name + "</b>　" + first + " → "
+function serviceRow({name, ms, error}) {
+  const prefix = "<b>" + name + "</b>　"
   if (error) return prefix + error + " ❌"
-  const icon = ms <= 200 ? "🟢" : ms <= 400 ? "🟡" : ms <= 800 ? "🟠" : "🔴"
-  return prefix + ms + " " + icon + (partial ? " (1/2)" : "")
+  const icon = ms <= 500 ? "🟢" : ms <= 1000 ? "🟡" : ms <= 1500 ? "🟠" : "🔴"
+  return prefix + ms + " ms " + icon
 }
 
 async function nodeName() {
@@ -107,22 +94,21 @@ async function nodeName() {
 }
 
 async function main() {
-  if (!policy) return $done({title: "网络质量检测", htmlMessage: "请长按节点或策略运行"})
+  if (!policy) return $done({title: "节点连接质量", htmlMessage: "请长按节点或策略运行"})
   const node = nodeName()
-  const results = await Promise.all(services.map(checkService))
+  const results = await Promise.all(services.map(service => measure(service, 3000)))
   const stats = await stability()
   const label = String(await node).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   const divider = "────────────────"
   const lines = [
-    "<b>首次 → 后续均值（ms）</b>",
     ...results.map(serviceRow),
-    "后续均值的中位数　" + median(results),
+    "请求耗时中位数　" + median(results),
     divider,
     "<b>Cloudflare 稳定性</b>", ...stats,
     divider, "<b>节点</b> ➟ " + label
   ]
   $done({
-    title: "⚡ 网络质量检测",
+    title: "⚡ 节点连接质量",
     htmlMessage: '<p style="text-align:center;font-family:-apple-system;font-size:large">' + lines.join("<br>") + "</p>"
   })
 }
