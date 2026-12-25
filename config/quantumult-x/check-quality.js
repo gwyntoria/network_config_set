@@ -115,8 +115,9 @@ async function main() {
   const divider = "────────────────"
   const lines = [
     "<b>首次 → 后续均值（ms）</b>",
-    ...results.map(serviceRow), divider,
+    ...results.map(serviceRow),
     "后续均值的中位数　" + median(results),
+    divider,
     "<b>Cloudflare 稳定性</b>", ...stats,
     divider, "<b>节点</b> ➟ " + label
   ]
