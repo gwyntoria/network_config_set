@@ -6,7 +6,6 @@
 
 [task_local]
 event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-network.js, tag=当前网络体验, img-url=network.system, enabled=true
-event-network https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-network.js#auto, tag=网络变化检测, img-url=network.system, enabled=true
 */
 
 const services = [
