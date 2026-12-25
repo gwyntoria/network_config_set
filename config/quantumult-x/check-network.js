@@ -1,7 +1,8 @@
 /*
 按当前分流请求，不指定长按的节点。各服务可能走不同出口。
 每项连续请求三次，颜色按后两次成功请求的均值判断。1/2 表示后两次仅一次成功。
-隧道运行时可用 event-network 自动检测，需允许 QX 通知。#auto 用于区分通知和弹窗。
+长按节点时有节点参数，显示弹窗。右滑运行无节点参数时发送系统通知，需允许 QX 通知。
+可选的 event-network 任务在隧道运行时触发，#auto 强制使用通知。
 
 [task_local]
 event-interaction https://raw.githubusercontent.com/gwyntoria/network_config_set/main/config/quantumult-x/check-network.js, tag=当前网络体验, img-url=network.system, enabled=true
@@ -72,7 +73,7 @@ async function main() {
   const heading = "首次 → 后续均值（ms）"
   const rows = results.map(serviceRow)
   const summary = "后续均值的中位数　" + median(results)
-  if ($environment.sourcePath?.endsWith("#auto")) {
+  if (!$environment.params || $environment.sourcePath?.endsWith("#auto")) {
     $notify(title, summary, [heading, ...rows].join("\n"))
     return $done()
   }
