@@ -5,7 +5,7 @@ rule-providers:
   AD:
     type: http
     behavior: classical
-    url: "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash-Classical.yaml"
+    url: "https://raw.githubusercontent.com/217heidai/adblockfilters/dist/adblockmihomo.yaml"
     path: ./rules/AD.yaml
     interval: 86400
 
