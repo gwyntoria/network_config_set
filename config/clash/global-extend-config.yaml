@@ -2,13 +2,6 @@
 # 外部节点来源在各 profile 的 profile-extend-config.yaml 中配置。
 
 rule-providers:
-  AD:
-    type: http
-    behavior: classical
-    url: "https://raw.githubusercontent.com/217heidai/adblockfilters/dist/adblockmihomo.yaml"
-    path: ./rules/AD.yaml
-    interval: 86400
-
   GameDirect:
     type: http
     behavior: classical

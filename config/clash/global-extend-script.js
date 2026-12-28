@@ -23,7 +23,7 @@
  * - selectProxyGroups：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
  * - ruleProviderRules：rule-provider 的匹配顺序与目标策略（支持固定策略 policy、当前 profile 主代理组 useMainPolicy 或自定义策略组 group）。
  * Mihomo 按首条匹配规则执行。脚本整理代理组成员，不删除 config.proxies 中的节点定义。
- * 首个策略组只保留节点；其他组的 DIRECT、REJECT 和策略组引用保留在原位置。
+ * 首个策略组只保留节点；其他组的 DIRECT 和策略组引用保留在原位置。
  * 上述列表中的 name 仅用于标注，不参与匹配。
  */
 
@@ -210,7 +210,6 @@ const selectProxyGroups = [
 // 规则集（Ruleset）匹配顺序与目标策略，Mihomo 按首条命中执行（与策略组显示顺序相互独立）。
 // 目标支持三选一：policy（固定策略）、useMainPolicy（当前主代理组）、group（自定义策略组）。
 const ruleProviderRules = [
-  { policy: "REJECT", providerNames: ["AD"] },
   { policy: "DIRECT", providerNames: ["GameDirect", "NetEaseMusic"] },
   { useMainPolicy: true, providerNames: ["GameProxy"] },
   { group: openaiProxyGroup, providerNames: ["OpenAI", "Anthropic"] },
@@ -722,7 +721,7 @@ function filterAndSortProxyGroupProxies(config) {
   for (const group of groups) {
     if (!group || !Array.isArray(group.proxies)) continue;
 
-    // 只跟踪订阅节点，策略组引用、DIRECT、REJECT 等固定项不参与筛选。
+    // 只跟踪订阅节点，策略组引用、DIRECT 等固定项不参与筛选。
     const hadProxyNode = group.proxies.some((proxyName) =>
       proxyNames.has(proxyName),
     );
