@@ -1,0 +1,158 @@
+# NAME: Game
+# UPDATED: 2026-11-28
+
+@clash-output game-direct
+@qx-policy direct
+
+# Steam China - Platform
+DOMAIN-SUFFIX,steamchina.com
+
+# Steam China - Download CDN（实测直连 17-26ms，代理 86-783ms）
+# clngaa 会把分片请求 302 到 dl1.steam.clngaa.com，用后缀覆盖整站
+DOMAIN-SUFFIX,steam.clngaa.com
+DOMAIN,st.dl.bscstorage.net
+DOMAIN,st.dl.eccdnx.com
+DOMAIN,xz.pphimalayanrt.com
+
+# Steam - 下载协商与控制通道（api 决定下发哪套内容服务器，必须直连）
+DOMAIN-SUFFIX,api.steampowered.com
+DOMAIN-SUFFIX,media.steampowered.com
+
+# Steam - 内容 CDN（国内内容服务器）
+DOMAIN-SUFFIX,cm.steampowered.com
+DOMAIN-SUFFIX,steamcontent.com
+DOMAIN-SUFFIX,steamserver.net
+
+# Steam - 客户端更新（批量；其余 steamstatic 资源见 proxy 段）
+DOMAIN,cdn.steamstatic.com
+DOMAIN,client-update.steamstatic.com
+DOMAIN,client-update.akamai.steamstatic.com
+DOMAIN,client-update.fastly.steamstatic.com
+
+# Steam - 用户内容 CDN
+DOMAIN-SUFFIX,steamusercontent.com
+
+# Steam - 第三方状态站（实测直连 617ms，代理 667-3609ms）
+DOMAIN,steamstat.us
+
+# Epic Games - 平台后端 API（实测直连 240-300ms，与代理相当且更稳定）
+DOMAIN-SUFFIX,ol.epicgames.com
+DOMAIN-SUFFIX,epicgames.dev
+DOMAIN,tracking.epicgames.com
+
+# Epic Games - 国内内容 CDN（腾讯云；直连远优于代理）
+@clash DOMAIN-REGEX,^epicgames-download\d+-\d+\.file\.myqcloud\.com$
+@clash DOMAIN-REGEX,^cdn\d+-epicgames-\d+\.file\.myqcloud\.com$
+@qx HOST-WILDCARD,epicgames-download*.file.myqcloud.com
+@qx HOST-WILDCARD,cdn*-epicgames-*.file.myqcloud.com
+
+# Epic Games - 网页与静态资源（实测直连中位数不劣于代理）
+DOMAIN,epicgames.com
+DOMAIN,www.epicgames.com
+DOMAIN,static-assets-prod.epicgames.com
+DOMAIN,dev.epicgames.com
+
+# Epic Games - Anti-Cheat
+DOMAIN-SUFFIX,eac-cdn.com
+DOMAIN-SUFFIX,easy.ac
+DOMAIN-SUFFIX,easyanticheat.net
+
+# Epic Games - 帮助站点
+DOMAIN-SUFFIX,helpshift.com
+
+# Epic Games - Titles
+DOMAIN-SUFFIX,battlebreakers.com
+DOMAIN-SUFFIX,fortnite.com
+DOMAIN-SUFFIX,paragon.com
+DOMAIN-SUFFIX,playparagon.com
+DOMAIN-SUFFIX,roborecall.com
+DOMAIN-SUFFIX,shadowcomplex.com
+DOMAIN-SUFFIX,spyjinx.com
+
+# Ubisoft - Download CDN
+DOMAIN,uplaypc-s-ubisoft.cdn.ubi.com
+
+# PlayStation - Download CDN
+DOMAIN-SUFFIX,dl.playstation.net
+
+@clash-output game-proxy
+@qx-policy proxy
+
+# Steam - 旧下载协商主机（实测直连两轮 TLS 握手均失败，走代理可用）
+DOMAIN-SUFFIX,cdn.steampowered.com
+DOMAIN-SUFFIX,client-download.steampowered.com
+
+# Steam - Store & Web
+DOMAIN-SUFFIX,s.team
+DOMAIN-SUFFIX,steamdeck.com
+DOMAIN-SUFFIX,steamgames.com
+DOMAIN-SUFFIX,steampowered.com
+
+# Steam - Community & Chat
+DOMAIN-SUFFIX,steam-chat.com
+DOMAIN-SUFFIX,steamcommunity-a.akamaihd.net
+DOMAIN-SUFFIX,steamcommunity.com
+
+# Steam - API & Streaming
+DOMAIN-SUFFIX,steam-api.com
+DOMAIN-SUFFIX,steam.tv
+
+# Steam - 商店静态资源（实测代理 47-53ms，直连 171-208ms）
+DOMAIN-SUFFIX,steamstatic.com
+DOMAIN-SUFFIX,steamcdn-a.akamaihd.net
+
+# Steam - 海外内容 CDN（实测代理 49-95ms，直连 207-248ms）
+DOMAIN-SUFFIX,steampipe.akamaized.net
+DOMAIN,st.dl.pinyuncloud.com
+DOMAIN-SUFFIX,steamcontent.net
+
+# Valve - Web
+DOMAIN-SUFFIX,valvesoftware.com
+
+# Epic Games - 分发与内容 CDN（CloudFront 承载；直连时解析到的边缘节点在国内
+# TLS 握手不可用，启动器更新失败、官网下载只有几十 KB/s，改走代理由节点就近选路）
+DOMAIN-SUFFIX,on.epicgames.com
+DOMAIN,download.epicgames.com
+DOMAIN,launcher.epicgames.com
+DOMAIN,cdn1.epicgames.com
+DOMAIN,cdn2.epicgames.com
+DOMAIN,cdn1.unrealengine.com
+DOMAIN,cdn2.unrealengine.com
+DOMAIN,epicgames-download1.akamaized.net
+DOMAIN-SUFFIX,epicgamescdn.com
+
+# Epic Games - 商店与账号页面（Cloudflare；实测代理 235-292ms，直连 838-891ms）
+DOMAIN-SUFFIX,store.epicgames.com
+DOMAIN-SUFFIX,accounts.epicgames.com
+
+# Epic Games - 分发与旧 CDN（实测直连失败或低于 100KB/s）
+DOMAIN,egdownload.fastly-edge.com
+DOMAIN,epicgames.global.ssl.fastly.net
+
+# Epic Games - 社区与资产站（实测代理 49-61ms，直连 185-304ms）
+DOMAIN-SUFFIX,artstation.com
+DOMAIN-SUFFIX,fab.com
+DOMAIN-SUFFIX,sketchfab.com
+
+# Epic Games - 其余 epicgames.com 域名兜底；直连清单更靠前优先命中
+DOMAIN-SUFFIX,epicgames.com
+
+# Unreal Engine
+DOMAIN-SUFFIX,unrealengine.com
+DOMAIN-SUFFIX,unrealtournament.com
+
+# Ubisoft - Account & Store
+DOMAIN-SUFFIX,ubi.com
+DOMAIN-SUFFIX,ubisoft.com
+
+# Ubisoft - Connect
+DOMAIN-SUFFIX,ubisoftconnect.com
+DOMAIN-SUFFIX,uplay.com
+
+# PlayStation - Store & Web
+DOMAIN-SUFFIX,playstation.com
+
+# PlayStation - Network & Account
+DOMAIN-SUFFIX,playstation.net
+DOMAIN-SUFFIX,playstationnetwork.com
+DOMAIN-SUFFIX,sonyentertainmentnetwork.com

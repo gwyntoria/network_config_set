@@ -205,6 +205,9 @@ const proxyPolicyCandidates = [
 const usGroupName =
   regionProxyGroups.find((group) => group.regionId === "US")?.name || "🗽 US";
 
+const jpGroupName =
+  regionProxyGroups.find((group) => group.regionId === "JP")?.name || "🗼 JP";
+
 const hongKongGroupName =
   regionProxyGroups.find((group) => group.regionId === "HK")?.name ||
   "🇭🇰 香港";
@@ -241,6 +244,13 @@ const youtubeProxyGroup = {
   icon: `${proxyGroupIconBaseUrl}/YouTube.png`,
 };
 
+const spotifyProxyGroup = {
+  name: "🎧 Spotify",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/Spotify.png`,
+  proxies: [mainProxyGroup.name, usGroupName, jpGroupName, "DIRECT"],
+};
+
 const googleProxyGroup = {
   name: "🌐 Google",
   type: "select",
@@ -268,6 +278,7 @@ const selectProxyGroups = [
   paypalProxyGroup,
   tiktokProxyGroup,
   youtubeProxyGroup,
+  spotifyProxyGroup,
   openaiProxyGroup,
   geminiProxyGroup,
   googleProxyGroup,
@@ -286,6 +297,8 @@ const ruleProviderRules = [
   { group: tiktokProxyGroup, providerNames: ["TikTok"] },
   { group: bilibiliProxyGroup, providerNames: ["BiliBili"] },
   { group: appleProxyGroup, providerNames: ["Apple"] },
+  { group: spotifyProxyGroup, providerNames: ["Spotify"] },
+  { useMainPolicy: true, providerNames: ["Streaming"] },
 ];
 
 // ************************** 以上内容可自定义 *********************************

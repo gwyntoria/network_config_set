@@ -88,6 +88,11 @@ test("rebuildProxyGroups identifies original main group, wrapper groups, and ord
 
   const appleGroup = result.proxyGroups.find((g) => g.name === "🍎 Apple");
   assert.deepEqual(appleGroup.proxies, ["DIRECT", "🗽 US"]);
+
+  const youtubeIndex = result.proxyGroups.findIndex((g) => g.name === "📺 YouTube");
+  const spotifyGroup = result.proxyGroups[youtubeIndex + 1];
+  assert.equal(spotifyGroup.name, "🎧 Spotify");
+  assert.deepEqual(spotifyGroup.proxies, ["🚀 节点选择", "🗽 US", "🗼 JP", "DIRECT"]);
   assert.deepEqual(
     result.proxyGroups.slice(4).map((group) => group.name),
     selectProxyGroups.map((group) => group.name),
@@ -121,5 +126,8 @@ test("rebuildProxyGroups skips empty regions, omits missing options, and falls b
 
   const appleGroup = result.proxyGroups.find((g) => g.name === "🍎 Apple");
   assert.deepEqual(appleGroup.proxies, ["DIRECT"]);
+
+  const spotifyGroup = result.proxyGroups.find((g) => g.name === "🎧 Spotify");
+  assert.deepEqual(spotifyGroup.proxies, ["🚀 节点选择", "DIRECT"]);
   assert.ok(result.warnings.some((w) => w.includes("Fallback to DIRECT")));
 });

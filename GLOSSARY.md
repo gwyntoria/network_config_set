@@ -28,6 +28,10 @@ _Avoid_: Direct group, reject group
 A `proxy-providers` entry supplied by a profile's extend config and attached by the profile extend script to the **Main Proxy Group** and opted-in **Region Proxy Groups** with a source prefix and Mihomo `regexp2` filter.
 _Avoid_: External subscription, extra provider
 
+**Shared Rule Set**:
+An ordered collection of traffic matching conditions for a service shared by Clash/Mihomo and Quantumult X. Each platform may add its own conditions and route matching traffic through different policies.
+_Avoid_: Shared policy, shared **Rule Provider**
+
 **Rule Provider**:
 A named `rule-providers` ruleset source referenced by `RULE-SET` routing rules and pruned if unreferenced after rule rewriting.
 _Avoid_: Ruleset source

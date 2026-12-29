@@ -1,6 +1,7 @@
 // 全局脚本专用的原主组识别、服务策略组与规则集映射配置。
 
 import {
+  mainProxyGroup,
   proxyGroupIconBaseUrl,
   regionProxyGroups,
 } from "./shared-policy-config.mjs";
@@ -23,6 +24,9 @@ export const proxyPolicyCandidates = [
 
 const usGroupName =
   regionProxyGroups.find((group) => group.regionId === "US")?.name || "🗽 US";
+
+const jpGroupName =
+  regionProxyGroups.find((group) => group.regionId === "JP")?.name || "🗼 JP";
 
 const hongKongGroupName =
   regionProxyGroups.find((group) => group.regionId === "HK")?.name ||
@@ -60,6 +64,13 @@ export const youtubeProxyGroup = {
   icon: `${proxyGroupIconBaseUrl}/YouTube.png`,
 };
 
+export const spotifyProxyGroup = {
+  name: "🎧 Spotify",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/Spotify.png`,
+  proxies: [mainProxyGroup.name, usGroupName, jpGroupName, "DIRECT"],
+};
+
 export const googleProxyGroup = {
   name: "🌐 Google",
   type: "select",
@@ -87,6 +98,7 @@ export const selectProxyGroups = [
   paypalProxyGroup,
   tiktokProxyGroup,
   youtubeProxyGroup,
+  spotifyProxyGroup,
   openaiProxyGroup,
   geminiProxyGroup,
   googleProxyGroup,
@@ -105,4 +117,6 @@ export const ruleProviderRules = [
   { group: tiktokProxyGroup, providerNames: ["TikTok"] },
   { group: bilibiliProxyGroup, providerNames: ["BiliBili"] },
   { group: appleProxyGroup, providerNames: ["Apple"] },
+  { group: spotifyProxyGroup, providerNames: ["Spotify"] },
+  { useMainPolicy: true, providerNames: ["Streaming"] },
 ];

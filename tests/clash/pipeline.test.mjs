@@ -58,6 +58,8 @@ test("full Verge 4-stage pipeline runs end-to-end across generated standalone sc
       GameDirect: { type: "http" },
       OpenAI: { type: "http" },
       Apple: { type: "http" },
+      Spotify: { type: "http" },
+      Streaming: { type: "http" },
       Unused: { type: "http" },
     },
     rules: [
@@ -77,7 +79,12 @@ test("full Verge 4-stage pipeline runs end-to-end across generated standalone sc
   assert.equal(config["rule-providers"].Unused, undefined);
   assert.ok(config["rule-providers"].OpenAI);
   assert.ok(config["rule-providers"].Apple);
-  assert.ok(config.rules.includes("RULE-SET,Apple,🍎 Apple"));
+  assert.ok(config["rule-providers"].Spotify);
+  assert.ok(config["rule-providers"].Streaming);
+  const appleRuleIndex = config.rules.indexOf("RULE-SET,Apple,🍎 Apple");
+  assert.ok(appleRuleIndex >= 0);
+  assert.equal(config.rules[appleRuleIndex + 1], "RULE-SET,Spotify,🎧 Spotify");
+  assert.equal(config.rules[appleRuleIndex + 2], "RULE-SET,Streaming,🚀 节点选择");
   const appleGroup = config["proxy-groups"].find((g) => g.name === "🍎 Apple");
   assert.deepEqual(Array.from(appleGroup.proxies), ["DIRECT", "🗽 US"]);
 
