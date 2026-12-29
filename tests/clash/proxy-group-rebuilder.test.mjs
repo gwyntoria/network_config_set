@@ -85,6 +85,13 @@ test("rebuildProxyGroups identifies original main group, wrapper groups, and ord
     (g) => g.name === "📺 哔哩哔哩",
   );
   assert.deepEqual(bilibiliGroup.proxies, ["DIRECT", "🇭🇰 香港"]);
+
+  const appleGroup = result.proxyGroups.find((g) => g.name === "🍎 Apple");
+  assert.deepEqual(appleGroup.proxies, ["DIRECT", "🗽 US"]);
+  assert.deepEqual(
+    result.proxyGroups.slice(4).map((group) => group.name),
+    selectProxyGroups.map((group) => group.name),
+  );
 });
 
 test("rebuildProxyGroups skips empty regions, omits missing options, and falls back to DIRECT when empty", () => {
@@ -106,10 +113,13 @@ test("rebuildProxyGroups skips empty regions, omits missing options, and falls b
   assert.equal(result.groupNames.has("🎵 TikTok"), false);
   assert.equal(result.groupNames.has("💳 PayPal"), false);
 
-  // BiliBili keeps DIRECT even without HK group
+  // BiliBili and Apple keep DIRECT even without their respective region groups
   const bilibiliGroup = result.proxyGroups.find(
     (g) => g.name === "📺 哔哩哔哩",
   );
   assert.deepEqual(bilibiliGroup.proxies, ["DIRECT"]);
+
+  const appleGroup = result.proxyGroups.find((g) => g.name === "🍎 Apple");
+  assert.deepEqual(appleGroup.proxies, ["DIRECT"]);
   assert.ok(result.warnings.some((w) => w.includes("Fallback to DIRECT")));
 });

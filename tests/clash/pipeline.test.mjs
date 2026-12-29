@@ -57,6 +57,7 @@ test("full Verge 4-stage pipeline runs end-to-end across generated standalone sc
     "rule-providers": {
       GameDirect: { type: "http" },
       OpenAI: { type: "http" },
+      Apple: { type: "http" },
       Unused: { type: "http" },
     },
     rules: [
@@ -75,6 +76,10 @@ test("full Verge 4-stage pipeline runs end-to-end across generated standalone sc
   assert.deepEqual(Array.from(config.sniffer.sniff.QUIC.ports), [443]);
   assert.equal(config["rule-providers"].Unused, undefined);
   assert.ok(config["rule-providers"].OpenAI);
+  assert.ok(config["rule-providers"].Apple);
+  assert.ok(config.rules.includes("RULE-SET,Apple,🍎 Apple"));
+  const appleGroup = config["proxy-groups"].find((g) => g.name === "🍎 Apple");
+  assert.deepEqual(Array.from(appleGroup.proxies), ["DIRECT", "🗽 US"]);
 
   // Stage 3: profile-extend-config.yaml merged (adds proxy-providers)
   config["proxy-providers"] = {

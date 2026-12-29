@@ -21,6 +21,9 @@ export const proxyPolicyCandidates = [
   "节点选择",
 ];
 
+const usGroupName =
+  regionProxyGroups.find((group) => group.regionId === "US")?.name || "🗽 US";
+
 const hongKongGroupName =
   regionProxyGroups.find((group) => group.regionId === "HK")?.name ||
   "🇭🇰 香港";
@@ -70,11 +73,19 @@ export const paypalProxyGroup = {
   includeMainPolicy: false,
 };
 
+export const appleProxyGroup = {
+  name: "🍎 Apple",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/Apple.png`,
+  proxies: ["DIRECT", usGroupName],
+};
+
 // 服务策略组的创建与显示顺序（与规则匹配顺序相互独立）。
 export const selectProxyGroups = [
+  appleProxyGroup,
+  bilibiliProxyGroup,
   paypalProxyGroup,
   tiktokProxyGroup,
-  bilibiliProxyGroup,
   youtubeProxyGroup,
   openaiProxyGroup,
   geminiProxyGroup,
@@ -87,11 +98,11 @@ export const ruleProviderRules = [
   { policy: "DIRECT", providerNames: ["GameDirect", "NetEaseMusic"] },
   { useMainPolicy: true, providerNames: ["GameProxy"] },
   { group: openaiProxyGroup, providerNames: ["OpenAI", "Anthropic"] },
-  { group: geminiProxyGroup, providerNames: ["Gemini"] },
   { group: paypalProxyGroup, providerNames: ["PayPal"] },
-  { group: tiktokProxyGroup, providerNames: ["TikTok"] },
-  { group: bilibiliProxyGroup, providerNames: ["BiliBili"] },
+  { group: geminiProxyGroup, providerNames: ["Gemini"] },
   { group: youtubeProxyGroup, providerNames: ["YouTube"] },
   { group: googleProxyGroup, providerNames: ["Google"] },
-  { policy: "DIRECT", providerNames: ["Apple"] },
+  { group: tiktokProxyGroup, providerNames: ["TikTok"] },
+  { group: bilibiliProxyGroup, providerNames: ["BiliBili"] },
+  { group: appleProxyGroup, providerNames: ["Apple"] },
 ];
