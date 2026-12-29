@@ -1,71 +1,92 @@
 /**
- * Clash Verge Rev 全局扩展脚本：公共 DNS、QUIC 嗅探、订阅节点整理、策略组和规则。
+ * Clash Verge Rev 全局扩展脚本：公共 DNS、QUIC 嗅探、订阅节点整理、策略组重建与规则清理。
  * 外部节点在订阅扩展配置合并后由 profile-extend-script.js 接入。
  * 使用脚本管理 DNS 时，建议关闭 GUI 的「DNS 覆写」。
  *
- * 通常只需修改下列常量，不要改动后面的处理函数：
- *
- * - dnsOverrides：Mihomo 公共 DNS 覆写；订阅脚本默认继承，可按字段覆写。
- * - profilePolicyMap：profile 名称到代理组名称的精确映射。
- * - proxyPolicyCandidates：映射未命中时使用的代理组候选名称，越靠前越优先。
- * - proxyRegionMap：地区匹配规则映射（ID -> { name, keywords, codes }），供 proxyRegions、excludedProxyNameRules、includedProxyNameRules 按 ID 引用。keywords 使用不区分大小写的子串匹配，codes 只匹配两侧不紧邻英文字母的地区代码。
- * - proxyRegions：订阅节点的地区排序定义，按地区 ID 排列，越靠前排序优先级越高；未匹配的节点按原顺序排在后面，不按地区筛选。
- * - excludedProxyNameRules：订阅节点黑名单，支持填写地区 ID 或自定义匹配规则对象；命中后一定移除。空数组表示不排除任何节点。
- * - includedProxyNameRules：订阅节点白名单，支持填写地区 ID 或自定义匹配规则对象；非空时只保留命中的订阅节点，空数组表示不限制。黑名单优先于白名单。
- * - regionProxyGroups：美国、日本、香港节点专用代理组，只包含对应地区的订阅节点，手动选择节点。
- * - openaiProxyGroup：AI 专用代理组，在当前 profile 的普通代理组和 US、JP 之间手动选择。
- * - geminiProxyGroup：Gemini 专用代理组，选项与 AI 代理组相同。
- * - tiktokProxyGroup：TikTok 专用代理组，仅在 US、JP 之间手动选择。
- * - bilibiliProxyGroup：哔哩哔哩默认直连，有香港节点时可切换到香港组。
- * - youtubeProxyGroup：YouTube 专用代理组，选项与 AI 代理组相同。
- * - googleProxyGroup：Google 专用代理组，选项与 AI 代理组相同。
- * - paypalProxyGroup：PayPal 专用代理组，仅在 US、JP 之间手动选择。
- * - selectProxyGroups：手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
- * - ruleProviderRules：rule-provider 的匹配顺序与目标策略（支持固定策略 policy、当前 profile 主代理组 useMainPolicy 或自定义策略组 group）。
- * Mihomo 按首条匹配规则执行。脚本整理代理组成员，不删除 config.proxies 中的节点定义。
- * 首个策略组只保留节点；其他组的 DIRECT 和策略组引用保留在原位置。
- * 上述列表中的 name 仅用于标注，不参与匹配。
+ * AUTO-GENERATED from config/clash/src/
+ * 修改仓库内脚本请编辑 config/clash/src/ 对应模块并运行：
+ *   node scripts/build-clash-scripts.mjs
  */
 
-// 强制写入 Mihomo 的 DNS 配置，整体替换订阅自带或 GUI「DNS 覆写」中的对应字段。
+// 强制写入 Mihomo 的公共 DNS 配置，整体替换订阅自带或 GUI「DNS 覆写」中的对应字段。
 // 目的：
-// 1. 统一使用国内 DoH：订阅自带的 fallback（1.1.1.1 / 8.8.8.8 / dns.google）在国内
-//    直连不可达，会让每个境外域名解析等待约 5 秒，网页明显变慢；
-// 2. 显式配置 proxy-server-nameserver：保证节点服务器域名走干净通道解析，
-//    避免节点拨号超时（美国等节点失效的根因）；
+// 1. 统一使用国内 DoH：避免订阅自带的境外 fallback 在国内直连超时；
+// 2. 显式配置 proxy-server-nameserver：保证节点服务器域名走干净通道解析；
 // 3. 固定 fake-ip 模式：代理流量按域名分流，不依赖本地解析结果。
+// prettier-ignore
+const dnsOverrides = {
+  "enable": true,
+  "ipv6": false,
+  "listen": "127.0.0.1:1053",
+  "enhanced-mode": "fake-ip",
+  "fake-ip-range": "198.18.0.1/16",
 
-// profile 名称 -> 代理组名称
-const profilePolicyMap = {
-  CLOUD: "🔰 手动选择",
-  GHELPER: "Ghelper",
+  "fake-ip-filter": [
+    "*.lan",
+    "*.local",
+    "+.stun.*.*",
+    "+.stun.*.*.*",
+    "time.*.com",
+    "ntp.*.com",
+    "localhost.ptlogin2.qq.com",
+    "+.msftconnecttest.com",
+    "+.msftncsi.com",
+    "+.market.xiaomi.com",
+    "*.arpa",
+  ],
+
+  "respect-rules": true,
+
+  // DNS 引导服务器：解析 DNS 上游服务器域名，必须使用 IP 地址
+  "default-nameserver": [
+    "223.5.5.5",
+    "119.29.29.29",
+  ],
+  // 默认 DNS 上游（respect-rules: true 时遵循分流规则）
+  "nameserver": [
+    "https://dns.google/dns-query",
+    "https://cloudflare-dns.com/dns-query", // cloudflare
+  ],
+  // 代理节点域名解析专用 DNS，避免循环依赖
+  "proxy-server-nameserver": [
+    "https://dns.alidns.com/dns-query",
+    "https://doh.pub/dns-query",
+  ],
+  // 为特定代理节点指定 DNS
+  "proxy-server-nameserver-policy": {
+    "+.sakura.node": [
+      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
+      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
+    ],
+  },
+  // DIRECT 出站使用的 DNS
+  "direct-nameserver": [
+    "https://dns.alidns.com/dns-query",
+    "https://doh.pub/dns-query",
+  ],
 };
 
-// 如果 profileName 没命中，就按这个候选列表自动找当前配置里存在的组名
-const proxyPolicyCandidates = [
-  "🔰 手动选择",
-  "Ghelper",
-  "Proxy",
-  "节点选择",
-  "🚀 节点选择",
-];
+// 两个脚本共享的节点匹配规则与基础策略组定义。
 
-// 地区定义（ID -> 匹配规则），供 proxyRegions、excludedProxyNameRules、includedProxyNameRules 按 ID 引用。
+// 节点匹配定义（ID -> { name, keywords, codes }），供地区排序、白名单、黑名单按 ID 引用。
+// keywords 使用不区分大小写的子串匹配；codes 仅匹配两侧不紧邻英文字母的地区/属性代码。
 // prettier-ignore
-const proxyRegionMap = {
+const proxyMatchers = {
   HK: {
     name: "香港",
-    keywords: ["香港", "Hong Kong", "HK", "🇭🇰"],
+    keywords: ["香港", "Hong Kong", "🇭🇰"],
     codes: ["HK"],
   },
   TW: {
     name: "台湾",
-    keywords: ["台湾", "台北", "台南", "高雄", "TW", "Taiwan"],
+    keywords: ["台湾", "台北", "台南", "高雄", "Taiwan"],
     codes: ["TW"],
   },
   US: {
     name: "美国",
-    keywords: ["美国", "美國", "洛杉矶", "圣何塞", "西雅图", "纽约", "硅谷", "United States", "US", "USA", "America", "🇺🇸",
+    keywords: [
+      "美国", "美國", "洛杉矶", "圣何塞", "西雅图", "纽约", "硅谷",
+      "United States", "America", "🇺🇸",
     ],
     codes: ["US", "USA"],
   },
@@ -76,7 +97,8 @@ const proxyRegionMap = {
   },
   KR: {
     name: "韩国",
-    keywords: [ "韩国", "韓國", "首尔", "釜山", "South Korea", "Korea", "Seoul", "🇰🇷",
+    keywords: [
+      "韩国", "韓國", "首尔", "釜山", "South Korea", "Korea", "Seoul", "🇰🇷",
     ],
     codes: ["KR"],
   },
@@ -87,7 +109,8 @@ const proxyRegionMap = {
   },
   UK: {
     name: "英国",
-    keywords: [ "英国", "伦敦", "英國", "United Kingdom", "Britain", "London", "🇬🇧",
+    keywords: [
+      "英国", "伦敦", "英國", "United Kingdom", "Britain", "London", "🇬🇧",
     ],
     codes: ["UK"],
   },
@@ -97,7 +120,7 @@ const proxyRegionMap = {
   },
 };
 
-// 节点只归入第一个命中的地区；数组顺序（填写 proxyRegionMap 中的 ID）同时决定 proxy group 中的地区优先级。
+// 节点只归入第一个命中的地区；数组顺序（填写 proxyMatchers 中的 ID）决定节点排序与地区归类优先级。
 // prettier-ignore
 const proxyRegions = [
   "JP",
@@ -107,14 +130,13 @@ const proxyRegions = [
   "HK",
 ];
 
-// 从节点列表里移除不需要的节点，支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
+// 订阅节点与外部节点黑名单（填写 proxyMatchers 中的 ID）；命中后一定移除，空数组表示不排除。
 // prettier-ignore
 const excludedProxyNameRules = [
   "V6",
 ];
 
-// 节点列表里只保留白名单命中的订阅节点（不删除 config.proxies），支持填写 proxyRegionMap 中的 ID 或自定义匹配规则对象。
-// 空数组表示不启用；黑名单与白名单同时命中时，按黑名单移除。
+// 订阅节点与外部节点白名单（填写 proxyMatchers 中的 ID）；非空时只保留命中节点，黑名单优先于白名单。
 // prettier-ignore
 const includedProxyNameRules = [
   "JP",
@@ -125,31 +147,64 @@ const includedProxyNameRules = [
   "UK",
 ];
 
-// 自定义策略组（Proxy Group）
 const proxyGroupIconBaseUrl =
   "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color";
 
-// 地区手动选择组：regionId 对应 proxyRegions 中的地区 ID，只包含该地区的真实订阅节点。
-const defaultRegionProxyGroups = [
+// 重建后的统一主代理组
+const mainProxyGroup = {
+  name: "🚀 节点选择",
+  type: "select",
+  icon: `${proxyGroupIconBaseUrl}/Proxy.png`,
+};
+
+// 地区策略组：
+// - includeInDefaultServiceGroups：是否加入默认服务策略组的可选项
+// - attachExternalProviders：订阅扩展脚本是否将外部 proxy-providers 接入该地区组
+const regionProxyGroups = [
   {
     name: "🗽 US",
     regionId: "US",
     icon: `${proxyGroupIconBaseUrl}/United_States.png`,
+    includeInDefaultServiceGroups: true,
+    attachExternalProviders: true,
   },
   {
     name: "🗼 JP",
     regionId: "JP",
     icon: `${proxyGroupIconBaseUrl}/Japan.png`,
+    includeInDefaultServiceGroups: true,
+    attachExternalProviders: true,
+  },
+  {
+    name: "🇭🇰 香港",
+    regionId: "HK",
+    icon: `${proxyGroupIconBaseUrl}/Hong_Kong.png`,
+    includeInDefaultServiceGroups: false,
+    attachExternalProviders: false,
   },
 ];
 
-const hongKongProxyGroup = {
-  name: "🇭🇰 香港",
-  regionId: "HK",
-  icon: `${proxyGroupIconBaseUrl}/Hong_Kong.png`,
+// 全局脚本专用的原主组识别、服务策略组与规则集映射配置。
+
+// profile 名称 -> 原主代理组名称（用于在移除原策略组前识别原主代理规则）
+const profilePolicyMap = {
+  CLOUD: "🔰 手动选择",
+  GHELPER: "Ghelper",
 };
 
-const regionProxyGroups = [...defaultRegionProxyGroups, hongKongProxyGroup];
+// profileName 未命中时，按此候选列表自动识别原配置里的主代理组名
+const proxyPolicyCandidates = [
+  "🚀 节点选择",
+  "🔰 手动选择",
+  "🔰国外流量",
+  "Ghelper",
+  "Proxy",
+  "节点选择",
+];
+
+const hongKongGroupName =
+  regionProxyGroups.find((group) => group.regionId === "HK")?.name ||
+  "🇭🇰 香港";
 
 const openaiProxyGroup = {
   name: "🔮 AI",
@@ -174,7 +229,7 @@ const bilibiliProxyGroup = {
   name: "📺 哔哩哔哩",
   type: "select",
   icon: `${proxyGroupIconBaseUrl}/bilibili.png`,
-  proxies: ["DIRECT", hongKongProxyGroup.name],
+  proxies: ["DIRECT", hongKongGroupName],
 };
 
 const youtubeProxyGroup = {
@@ -196,7 +251,7 @@ const paypalProxyGroup = {
   includeMainPolicy: false,
 };
 
-// 手动选择策略组的创建与显示顺序（与规则匹配顺序相互独立）。
+// 服务策略组的创建与显示顺序（与规则匹配顺序相互独立）。
 const selectProxyGroups = [
   paypalProxyGroup,
   tiktokProxyGroup,
@@ -207,7 +262,7 @@ const selectProxyGroups = [
   googleProxyGroup,
 ];
 
-// 规则集（Ruleset）匹配顺序与目标策略，Mihomo 按首条命中执行（与策略组显示顺序相互独立）。
+// 规则集（Rule Provider）匹配顺序与目标策略，Mihomo 按首条命中执行（与策略组显示顺序相互独立）。
 // 目标支持三选一：policy（固定策略）、useMainPolicy（当前主代理组）、group（自定义策略组）。
 const ruleProviderRules = [
   { policy: "DIRECT", providerNames: ["GameDirect", "NetEaseMusic"] },
@@ -222,71 +277,573 @@ const ruleProviderRules = [
   { policy: "DIRECT", providerNames: ["Apple"] },
 ];
 
-// prettier-ignore
-const dnsOverrides = {
-  "enable": true,
-  "ipv6": false,
-  "listen": "127.0.0.1:1053",
-  "enhanced-mode": "fake-ip",
-  "fake-ip-range": "198.18.0.1/16",
-  
-  "fake-ip-filter": [
-    "*.lan",
-    "*.local",
-    "+.stun.*.*",
-    "+.stun.*.*.*",
-    "time.*.com",
-    "ntp.*.com",
-    "localhost.ptlogin2.qq.com",
-    "+.msftconnecttest.com",
-    "+.msftncsi.com",
-    "+.market.xiaomi.com",
-    "*.arpa",
-  ],
-  
-  "respect-rules": true,
-
-  // DNS 引导服务器：解析 DNS 上游服务器域名
-  // 必须使用 IP 地址
-  "default-nameserver": [
-    "223.5.5.5",
-    "119.29.29.29",
-  ],
-  // 默认 DNS 上游
-  // respect-rules: true 时，这些 DNS 连接遵循规则
-  "nameserver": [
-    "https://dns.google/dns-query",
-    "https://cloudflare-dns.com/dns-query",    // cloudflare
-  ],
-  // 代理节点域名解析专用 DNS
-  // 避免解析代理服务器域名时产生循环依赖
-  "proxy-server-nameserver": [
-    "https://dns.alidns.com/dns-query",
-    "https://doh.pub/dns-query",
-  ],
-  // 为特定代理节点指定 DNS
-  "proxy-server-nameserver-policy": {
-    "+.sakura.node": [
-      "https://public-dns.yusaku.uk:8443/dns-query/4d6vgt1smh5afs",
-      "https://47.103.23.157:843/dns-query/4d6vgt1smh5afs#skip-cert-verify=true",
-    ],
-  },
-  // DIRECT 出站使用的 DNS
-  "direct-nameserver": [
-    "https://dns.alidns.com/dns-query",
-    "https://doh.pub/dns-query",
-  ],
-};
-
 // ************************** 以上内容可自定义 *********************************
 
-function applyDnsOverrides(config) {
+// 覆写 Mihomo DNS 配置（保留未列出的已有字段）。
+function applyDnsOverrides(config, overrides) {
   const currentDns =
     config.dns && typeof config.dns === "object" ? config.dns : {};
-
-  // 覆写列出的 DNS 字段，保留未列出的字段。
-  config.dns = { ...currentDns, ...dnsOverrides };
+  config.dns = { ...currentDns, ...overrides };
 }
+
+// 共享深模块：统一管理 Proxy Matcher 解析、JS 节点筛选排序与 Mihomo regexp2 过滤式编译。
+// 同一个实现服务两个真实适配器：全局脚本的 JS 匹配与订阅脚本的 Mihomo regexp2 过滤。
+
+function createProxyMatcher({
+  proxyMatchers = {},
+  proxyRegions = [],
+  includedProxyNameRules = [],
+  excludedProxyNameRules = [],
+} = {}) {
+  const warnings = [];
+
+  function resolveMatcherId(id, listName) {
+    if (
+      typeof id === "string" &&
+      Object.prototype.hasOwnProperty.call(proxyMatchers, id)
+    ) {
+      const matcher = proxyMatchers[id];
+      if (matcher && typeof matcher === "object") {
+        return { ...matcher, id };
+      }
+    }
+
+    warnings.push(`[clash-verge] Unknown matcher ID "${id}" in ${listName}.`);
+    return null;
+  }
+
+  function resolveMatcherList(ids, listName, { deduplicate = false } = {}) {
+    if (!Array.isArray(ids)) return [];
+
+    const seen = new Set();
+    const resolved = [];
+
+    for (const id of ids) {
+      const matcher = resolveMatcherId(id, listName);
+      if (!matcher) continue;
+      if (deduplicate && seen.has(matcher.id)) continue;
+      if (deduplicate) seen.add(matcher.id);
+      resolved.push(matcher);
+    }
+
+    return resolved;
+  }
+
+  const resolvedRegions = resolveMatcherList(proxyRegions, "proxyRegions", {
+    deduplicate: true,
+  });
+  const resolvedExcluded = resolveMatcherList(
+    excludedProxyNameRules,
+    "excludedProxyNameRules",
+  );
+  const resolvedIncluded = resolveMatcherList(
+    includedProxyNameRules,
+    "includedProxyNameRules",
+  );
+  const hasWhitelist =
+    Array.isArray(includedProxyNameRules) && includedProxyNameRules.length > 0;
+
+  function hasProxyCode(proxyName, code) {
+    const normalizedName = proxyName.toUpperCase();
+    const normalizedCode = code.toUpperCase();
+    let matchIndex = normalizedName.indexOf(normalizedCode);
+
+    while (matchIndex !== -1) {
+      const prevChar = normalizedName[matchIndex - 1] || "";
+      const nextChar = normalizedName[matchIndex + normalizedCode.length] || "";
+      // 地区/属性代码两侧不能紧邻英文字母，避免把 "RUS" 误判为 "US"。
+      if (!/[A-Z]/.test(prevChar) && !/[A-Z]/.test(nextChar)) {
+        return true;
+      }
+      matchIndex = normalizedName.indexOf(normalizedCode, matchIndex + 1);
+    }
+
+    return false;
+  }
+
+  function matchesRule(proxyName, rule) {
+    const normalizedName = proxyName.toLowerCase();
+    const keywords = Array.isArray(rule.keywords) ? rule.keywords : [];
+    const codes = Array.isArray(rule.codes) ? rule.codes : [];
+
+    const matchesKeyword = keywords.some((keyword) =>
+      normalizedName.includes(keyword.toLowerCase()),
+    );
+
+    return matchesKeyword || codes.some((code) => hasProxyCode(proxyName, code));
+  }
+
+  function classifyRegion(proxyName) {
+    if (typeof proxyName !== "string") return null;
+    return resolvedRegions.find((region) => matchesRule(proxyName, region)) || null;
+  }
+
+  function getRegionRank(proxyName) {
+    const region = classifyRegion(proxyName);
+    return region ? resolvedRegions.indexOf(region) : resolvedRegions.length;
+  }
+
+  function shouldKeepProxy(proxyName) {
+    if (typeof proxyName !== "string" || !proxyName) return false;
+    const included =
+      !hasWhitelist ||
+      resolvedIncluded.some((rule) => matchesRule(proxyName, rule));
+    if (!included) return false;
+    return !resolvedExcluded.some((rule) => matchesRule(proxyName, rule));
+  }
+
+  function filterAndSortProxies(proxies) {
+    if (!Array.isArray(proxies)) {
+      return { keptProxyNames: [], allProxyCount: 0 };
+    }
+
+    const allProxyNames = proxies
+      .map((proxy) => (proxy && typeof proxy.name === "string" ? proxy.name : ""))
+      .filter(Boolean);
+
+    const keptProxyNames = allProxyNames
+      .filter((proxyName) => shouldKeepProxy(proxyName))
+      .map((proxyName, index) => ({
+        proxyName,
+        index,
+        rank: getRegionRank(proxyName),
+      }))
+      .sort((left, right) =>
+        left.rank !== right.rank ? left.rank - right.rank : left.index - right.index,
+      )
+      .map((item) => item.proxyName);
+
+    return {
+      keptProxyNames,
+      allProxyCount: allProxyNames.length,
+    };
+  }
+
+  function escapeRegex(value) {
+    // Mihomo 用反引号分隔多个筛选式。
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/`/g, "\\x60");
+  }
+
+  function buildRulesPattern(rules) {
+    const patterns = [];
+    for (const rule of rules) {
+      for (const keyword of rule.keywords || []) {
+        patterns.push(`[\\s\\S]*${escapeRegex(keyword)}`);
+      }
+      for (const code of rule.codes || []) {
+        patterns.push(`(?:[\\s\\S]*[^a-z])?${escapeRegex(code)}(?![a-z])`);
+      }
+    }
+    return patterns.length > 0 ? `(?:${patterns.join("|")})` : "(?!)";
+  }
+
+  /** 来源前缀不参与节点筛选；地区冲突时按 proxyRegions 取第一个命中。 */
+  function buildProviderFilter(prefixes, regionId) {
+    const escapedPrefixes = Array.from(
+      new Set((Array.isArray(prefixes) ? prefixes : []).map(escapeRegex)),
+    ).sort((left, right) => right.length - left.length);
+
+    // 禁止断言失败后回退到较短前缀，把来源文字当成节点名。
+    const prefixPattern = escapedPrefixes
+      .map((prefix, index) => {
+        const longer = escapedPrefixes.slice(0, index);
+        return longer.length > 0 ? `(?!${longer.join("|")})${prefix}` : prefix;
+      })
+      .join("|");
+
+    let pattern = `(?i)^(?:${prefixPattern})`;
+    if (hasWhitelist) {
+      pattern += `(?=${buildRulesPattern(resolvedIncluded)})`;
+    }
+    if (resolvedExcluded.length > 0) {
+      pattern += `(?!${buildRulesPattern(resolvedExcluded)})`;
+    }
+    if (regionId) {
+      const regionIndex = resolvedRegions.findIndex(
+        (region) => region.id === regionId,
+      );
+      if (regionIndex === -1) return "(?!)";
+      pattern += `(?=${buildRulesPattern([resolvedRegions[regionIndex]])})`;
+      if (regionIndex > 0) {
+        pattern += `(?!${buildRulesPattern(resolvedRegions.slice(0, regionIndex))})`;
+      }
+    }
+
+    return `${pattern}[\\s\\S]*$`;
+  }
+
+  return {
+    warnings,
+    classifyRegion,
+    getRegionRank,
+    shouldKeepProxy,
+    filterAndSortProxies,
+    buildProviderFilter,
+  };
+}
+
+// 深模块：分析原配置策略组语义，并按「主代理组 → 地区策略组 → 服务策略组」纯函数式重建策略组。
+
+function rebuildProxyGroups({
+  proxies = [],
+  originalGroups = [],
+  profileName,
+  policyConfig,
+  matcher,
+}) {
+  const PROXY_GROUP_TYPES = new Set([
+    "select",
+    "url-test",
+    "fallback",
+    "load-balance",
+  ]);
+  const WRAPPER_TARGET_POLICIES = new Set(["DIRECT", "REJECT", "REJECT-DROP"]);
+
+  const {
+    profilePolicyMap = {},
+    proxyPolicyCandidates = [],
+    mainProxyGroup,
+    regionProxyGroups = [],
+    selectProxyGroups = [],
+  } = policyConfig;
+
+  const warnings = [];
+  const safeOriginalGroups = Array.isArray(originalGroups) ? originalGroups : [];
+
+  function getGroupFirstProxy(group) {
+    if (!group || !Array.isArray(group.proxies) || group.proxies.length === 0) {
+      return null;
+    }
+    return typeof group.proxies[0] === "string" ? group.proxies[0].trim() : null;
+  }
+
+  function findOriginalMainGroup() {
+    const groupByName = new Map();
+    for (const group of safeOriginalGroups) {
+      if (group && typeof group.name === "string" && group.name) {
+        groupByName.set(group.name, group);
+      }
+    }
+
+    // 1. 先按 profileName 精确匹配
+    const mappedPolicy = profilePolicyMap[profileName];
+    if (mappedPolicy && groupByName.has(mappedPolicy)) {
+      return groupByName.get(mappedPolicy);
+    }
+
+    // 2. 再按候选名称自动匹配
+    for (const candidate of proxyPolicyCandidates) {
+      if (groupByName.has(candidate)) {
+        return groupByName.get(candidate);
+      }
+    }
+
+    // 3. 兜底：选第一个非直连/拦截包装组的可出站策略组
+    const nonWrapperFallback = safeOriginalGroups.find((group) => {
+      if (!group || !group.name || !PROXY_GROUP_TYPES.has(group.type)) {
+        return false;
+      }
+      return !WRAPPER_TARGET_POLICIES.has(getGroupFirstProxy(group));
+    });
+    if (nonWrapperFallback) return nonWrapperFallback;
+
+    // 4. 最终兜底：选第一个可出站策略组
+    return (
+      safeOriginalGroups.find(
+        (group) => group && group.name && PROXY_GROUP_TYPES.has(group.type),
+      ) || null
+    );
+  }
+
+  const originalMainGroup = findOriginalMainGroup();
+  const originalMainGroupName = originalMainGroup?.name || null;
+  const wrapperGroupPolicyMap = new Map();
+
+  for (const group of safeOriginalGroups) {
+    if (!group || typeof group.name !== "string" || !group.name) continue;
+    if (group.name === originalMainGroupName) continue;
+
+    const firstProxy = getGroupFirstProxy(group);
+    if (WRAPPER_TARGET_POLICIES.has(firstProxy)) {
+      wrapperGroupPolicyMap.set(group.name, firstProxy);
+    }
+  }
+
+  const { keptProxyNames, allProxyCount } = matcher.filterAndSortProxies(proxies);
+  if (allProxyCount > 0 && keptProxyNames.length === 0) {
+    warnings.push(
+      `[clash-verge] No proxy nodes remain for "${mainProxyGroup.name}" after whitelist/blacklist filtering.`,
+    );
+  }
+
+  // 构建主代理组
+  const rebuiltMainGroup = {
+    name: mainProxyGroup.name,
+    type: mainProxyGroup.type || "select",
+    icon: mainProxyGroup.icon,
+    proxies: keptProxyNames.slice(),
+  };
+
+  if (
+    originalMainGroup &&
+    Array.isArray(originalMainGroup.use) &&
+    originalMainGroup.use.length > 0
+  ) {
+    rebuiltMainGroup.use = [...originalMainGroup.use];
+  }
+
+  if (
+    rebuiltMainGroup.proxies.length === 0 &&
+    (!rebuiltMainGroup.use || rebuiltMainGroup.use.length === 0)
+  ) {
+    rebuiltMainGroup.proxies = ["DIRECT"];
+    warnings.push(
+      `[clash-verge] No proxies available for "${mainProxyGroup.name}". Fallback to DIRECT.`,
+    );
+  }
+
+  // 构建地区策略组
+  const rebuiltRegionGroups = [];
+  for (const regionGroup of regionProxyGroups) {
+    const regionProxyNames = keptProxyNames.filter((proxyName) => {
+      const region = matcher.classifyRegion(proxyName);
+      return region && region.id === regionGroup.regionId;
+    });
+
+    if (regionProxyNames.length === 0) {
+      warnings.push(
+        `[clash-verge] No ${regionGroup.name} proxy nodes found. ${regionGroup.name} group was skipped.`,
+      );
+      continue;
+    }
+
+    rebuiltRegionGroups.push({
+      name: regionGroup.name,
+      type: "select",
+      icon: regionGroup.icon,
+      proxies: regionProxyNames,
+    });
+  }
+
+  // 构建服务策略组
+  const baseGroups = [rebuiltMainGroup, ...rebuiltRegionGroups];
+  const availableGroupNames = new Set(
+    baseGroups.map((group) => group.name).filter(Boolean),
+  );
+  const defaultRegionGroupNames = regionProxyGroups
+    .filter((group) => group.includeInDefaultServiceGroups)
+    .map((group) => group.name);
+
+  const rebuiltSelectGroups = [];
+  for (const definition of selectProxyGroups) {
+    const { includeMainPolicy = true, ...groupDefinition } = definition;
+    const candidates = groupDefinition.proxies ?? [
+      ...(includeMainPolicy ? [mainProxyGroup.name] : []),
+      ...defaultRegionGroupNames,
+    ];
+    const groupProxies = Array.from(new Set(candidates)).filter(
+      (candidate) =>
+        candidate &&
+        candidate !== groupDefinition.name &&
+        (candidate === "DIRECT" || availableGroupNames.has(candidate)),
+    );
+
+    if (groupProxies.length === 0) {
+      warnings.push(
+        `[clash-verge] No proxy groups found for ${groupDefinition.name}. ${groupDefinition.name} rules were skipped.`,
+      );
+      continue;
+    }
+
+    const nextGroup = {
+      ...groupDefinition,
+      type: groupDefinition.type || "select",
+      proxies: groupProxies,
+    };
+    rebuiltSelectGroups.push(nextGroup);
+    availableGroupNames.add(nextGroup.name);
+  }
+
+  // 显示顺序：主代理组 → 地区策略组 → 服务策略组
+  const proxyGroups = [...baseGroups, ...rebuiltSelectGroups];
+
+  return {
+    proxyGroups,
+    groupNames: new Set(proxyGroups.map((group) => group.name).filter(Boolean)),
+    originalMainGroupName,
+    wrapperGroupPolicyMap,
+    warnings,
+  };
+}
+
+// 深模块：基于已重建策略组集合，改写旧规则、注入 RULE-SET、统一末尾 MATCH 并清理未引用的 rule-providers。
+
+function rewriteRulesAndProviders({
+  rules = [],
+  ruleProviders,
+  subRules = {},
+  groupNames,
+  originalMainGroupName,
+  wrapperGroupPolicyMap = new Map(),
+  mainProxyGroupName,
+  ruleProviderRules = [],
+}) {
+  const BUILTIN_RULE_POLICIES = new Set([
+    "DIRECT",
+    "REJECT",
+    "REJECT-DROP",
+    "PASS",
+  ]);
+
+  const keptGroupNames =
+    groupNames instanceof Set ? groupNames : new Set(groupNames || []);
+  const subRuleNames = new Set(
+    subRules && typeof subRules === "object" ? Object.keys(subRules) : [],
+  );
+
+  function splitRuleTopLevel(rule) {
+    const parts = [];
+    let current = "";
+    let depth = 0;
+
+    for (let index = 0; index < rule.length; index += 1) {
+      const ch = rule[index];
+      if (ch === "(") {
+        depth += 1;
+        current += ch;
+      } else if (ch === ")") {
+        depth = Math.max(0, depth - 1);
+        current += ch;
+      } else if (ch === "," && depth === 0) {
+        parts.push(current);
+        current = "";
+      } else {
+        current += ch;
+      }
+    }
+
+    parts.push(current);
+    return parts;
+  }
+
+  function rewriteOldRule(rule) {
+    if (typeof rule !== "string") return null;
+
+    const trimmed = rule.trim();
+    if (!trimmed) return null;
+
+    const parts = splitRuleTopLevel(trimmed);
+    const ruleType = parts[0].trim().toUpperCase();
+
+    // 旧的 MATCH / FINAL 规则由脚本在末尾统一重建
+    if (ruleType === "MATCH" || ruleType === "FINAL") {
+      return null;
+    }
+
+    if (parts.length < 3) {
+      return trimmed;
+    }
+
+    const target = parts[2].trim();
+
+    if (ruleType === "SUB-RULE") {
+      return subRuleNames.has(target) ? trimmed : null;
+    }
+
+    let nextTarget = null;
+    if (BUILTIN_RULE_POLICIES.has(target)) {
+      nextTarget = target;
+    } else if (
+      target === originalMainGroupName ||
+      target === mainProxyGroupName
+    ) {
+      nextTarget = mainProxyGroupName;
+    } else if (wrapperGroupPolicyMap.has(target)) {
+      nextTarget = wrapperGroupPolicyMap.get(target);
+    } else if (keptGroupNames.has(target)) {
+      nextTarget = target;
+    }
+
+    if (!nextTarget) {
+      return null;
+    }
+
+    if (nextTarget === target) {
+      return trimmed;
+    }
+
+    parts[2] = nextTarget;
+    return parts.join(",");
+  }
+
+  const providerRules = [];
+  for (const entry of ruleProviderRules) {
+    const providerNames = Array.isArray(entry.providerNames)
+      ? entry.providerNames
+      : [];
+    if (providerNames.length === 0) continue;
+
+    let target = null;
+    if (entry.policy) {
+      target = entry.policy;
+    } else if (entry.useMainPolicy) {
+      target = mainProxyGroupName;
+    } else if (entry.group && keptGroupNames.has(entry.group.name)) {
+      target = entry.group.name;
+    }
+
+    if (!target) continue;
+
+    for (const providerName of providerNames) {
+      providerRules.push(`RULE-SET,${providerName},${target}`);
+    }
+  }
+
+  const rewrittenOldRules = [];
+  for (const rule of Array.isArray(rules) ? rules : []) {
+    const rewritten = rewriteOldRule(rule);
+    if (rewritten) {
+      rewrittenOldRules.push(rewritten);
+    }
+  }
+
+  const seenRules = new Set();
+  const nextRules = [];
+  for (const rule of [
+    ...providerRules,
+    ...rewrittenOldRules,
+    `MATCH,${mainProxyGroupName}`,
+  ]) {
+    if (typeof rule !== "string" || seenRules.has(rule)) continue;
+    seenRules.add(rule);
+    nextRules.push(rule);
+  }
+
+  let nextRuleProviders = ruleProviders;
+  if (ruleProviders && typeof ruleProviders === "object") {
+    const usedProviders = new Set();
+    for (const rule of nextRules) {
+      const parts = splitRuleTopLevel(rule.trim());
+      if (parts.length >= 3 && parts[0].trim().toUpperCase() === "RULE-SET") {
+        usedProviders.add(parts[1].trim());
+      }
+    }
+
+    nextRuleProviders = {};
+    for (const [providerName, providerConfig] of Object.entries(ruleProviders)) {
+      if (usedProviders.has(providerName)) {
+        nextRuleProviders[providerName] = providerConfig;
+      }
+    }
+  }
+
+  return {
+    rules: nextRules,
+    ruleProviders: nextRuleProviders,
+  };
+}
+
+// 全局扩展脚本薄入口：串联 DNS/QUIC、策略组重建与规则改写。
 
 function applyQuicSniffing(config) {
   const sniffer = config.sniffer ?? {};
@@ -312,482 +869,59 @@ function applyQuicSniffing(config) {
   };
 }
 
-function resolveProxyNameRule(entry, listName) {
-  if (typeof entry === "string") {
-    const region = Object.prototype.hasOwnProperty.call(proxyRegionMap, entry)
-      ? proxyRegionMap[entry]
-      : null;
-    if (!region || typeof region !== "object") {
-      console.warn(
-        `[clash-verge] Unknown region ID "${entry}" in ${listName}.`,
-      );
-      return null;
-    }
-
-    return { ...region, id: entry };
-  }
-
-  if (entry && typeof entry === "object") {
-    return entry;
-  }
-
-  return null;
-}
-
-function resolveProxyNameRules(entries, listName) {
-  if (!Array.isArray(entries)) return [];
-
-  return entries
-    .map((entry) => resolveProxyNameRule(entry, listName))
-    .filter(Boolean);
-}
-
-function resolveProxyRegions() {
-  if (!Array.isArray(proxyRegions)) return [];
-
-  const seen = new Set();
-  const resolved = [];
-
-  for (const entry of proxyRegions) {
-    const region = resolveProxyNameRule(entry, "proxyRegions");
-    if (!region) continue;
-    if (region.id && seen.has(region.id)) continue;
-    if (region.id) seen.add(region.id);
-    resolved.push(region);
-  }
-
-  return resolved;
-}
-
-const resolvedProxyRegions = resolveProxyRegions();
-const resolvedExcludedProxyNameRules = resolveProxyNameRules(
-  excludedProxyNameRules,
-  "excludedProxyNameRules",
-);
-const resolvedIncludedProxyNameRules = resolveProxyNameRules(
-  includedProxyNameRules,
-  "includedProxyNameRules",
-);
-
-function buildRuleProviderRules(config, proxyPolicy) {
-  const groupNames = new Set(getProxyGroupNames(config));
-  const rules = [];
-
-  for (const entry of ruleProviderRules) {
-    const providerNames = Array.isArray(entry.providerNames)
-      ? entry.providerNames
-      : [];
-    if (providerNames.length === 0) continue;
-
-    let target = null;
-    if (entry.policy) {
-      target = entry.policy;
-    } else if (entry.useMainPolicy) {
-      target = proxyPolicy;
-    } else if (entry.group && groupNames.has(entry.group.name)) {
-      target = entry.group.name;
-    }
-
-    if (!target) continue;
-
-    for (const providerName of providerNames) {
-      rules.push(`RULE-SET,${providerName},${target}`);
-    }
-  }
-
-  return rules;
-}
-
-function uniqueRules(rules) {
-  const seen = new Set();
-  const result = [];
-
-  for (const rule of rules) {
-    if (typeof rule !== "string") continue;
-    if (seen.has(rule)) continue;
-    seen.add(rule);
-    result.push(rule);
-  }
-
-  return result;
-}
-
-function getProxyGroups(config) {
-  return Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
-}
-
-function getProxyGroupNames(config) {
-  const groups = getProxyGroups(config);
-
-  return groups.map((group) => group && group.name).filter(Boolean);
-}
-
-function resolveProxyPolicy(config, profileName) {
-  const groupNames = new Set(getProxyGroupNames(config));
-
-  // 1. 先按 profileName 精确匹配
-  const mappedPolicy = profilePolicyMap[profileName];
-  if (mappedPolicy && groupNames.has(mappedPolicy)) {
-    return mappedPolicy;
-  }
-
-  // 2. 再按候选名称自动匹配
-  for (const candidate of proxyPolicyCandidates) {
-    if (groupNames.has(candidate)) {
-      return candidate;
-    }
-  }
-
-  // 3. 最后兜底：选第一个看起来像“可出站代理组”的组
-  const groups = getProxyGroups(config);
-  const fallbackGroup = groups.find((group) => {
-    if (!group || !group.name || !group.type) return false;
-    if (
-      group.name === bilibiliProxyGroup.name ||
-      group.name === hongKongProxyGroup.name
-    ) {
-      return false;
-    }
-    return ["select", "url-test", "fallback", "load-balance"].includes(
-      group.type,
-    );
-  });
-
-  return fallbackGroup ? fallbackGroup.name : null;
-}
-
-function getOldRules(config) {
-  return Array.isArray(config.rules) ? config.rules : [];
-}
-
-function mergeProxyRules(config, profileName) {
-  const oldRules = getOldRules(config);
-
-  const proxyPolicy = resolveProxyPolicy(config, profileName);
-  if (!proxyPolicy) {
-    console.warn(
-      "[clash-verge] No proxy policy found. Proxy rules were skipped.",
-    );
-  }
-
-  config.rules = uniqueRules(
-    buildRuleProviderRules(config, proxyPolicy).concat(oldRules),
-  );
-}
-
-function getProxyName(proxy) {
-  return proxy && typeof proxy.name === "string" ? proxy.name : "";
-}
-
-function getProxyRegionRank(proxyName) {
-  const region = getProxyRegion(proxyName);
-  if (region) return resolvedProxyRegions.indexOf(region);
-
-  return resolvedProxyRegions.length;
-}
-
-function hasProxyCode(proxyName, code) {
-  const normalizedProxyName = proxyName.toUpperCase();
-  const normalizedCode = code.toUpperCase();
-  let matchIndex = normalizedProxyName.indexOf(normalizedCode);
-
-  while (matchIndex !== -1) {
-    const previousCharacter = normalizedProxyName[matchIndex - 1] || "";
-    const nextCharacter =
-      normalizedProxyName[matchIndex + normalizedCode.length] || "";
-    const hasLetterBefore = /[A-Z]/.test(previousCharacter);
-    const hasLetterAfter = /[A-Z]/.test(nextCharacter);
-
-    // 地区代码两侧不能紧邻英文字母，避免把 "RUS" 之类的片段误判为 "US"。
-    if (!hasLetterBefore && !hasLetterAfter) return true;
-
-    matchIndex = normalizedProxyName.indexOf(normalizedCode, matchIndex + 1);
-  }
-
-  return false;
-}
-
-function matchesProxyNameRule(proxyName, rule) {
-  const normalizedProxyName = proxyName.toLowerCase();
-  const keywords = Array.isArray(rule.keywords) ? rule.keywords : [];
-  const codes = Array.isArray(rule.codes) ? rule.codes : [];
-
-  const matchesKeyword = keywords.some((keyword) => {
-    return normalizedProxyName.includes(keyword.toLowerCase());
-  });
-
-  return matchesKeyword || codes.some((code) => hasProxyCode(proxyName, code));
-}
-
-function getProxyRegion(proxyName) {
-  if (typeof proxyName !== "string") return null;
-
-  return (
-    resolvedProxyRegions.find((region) =>
-      matchesProxyNameRule(proxyName, region),
-    ) || null
-  );
-}
-
-function shouldExcludeProxyName(proxyName) {
-  if (typeof proxyName !== "string") return false;
-
-  return resolvedExcludedProxyNameRules.some((rule) => {
-    return matchesProxyNameRule(proxyName, rule);
-  });
-}
-
-function shouldIncludeProxyName(proxyName) {
-  if (typeof proxyName !== "string") return false;
-  if (includedProxyNameRules.length === 0) return true;
-
-  return resolvedIncludedProxyNameRules.some((rule) => {
-    return matchesProxyNameRule(proxyName, rule);
-  });
-}
-
-function shouldKeepProxyName(proxyName) {
-  return (
-    shouldIncludeProxyName(proxyName) && !shouldExcludeProxyName(proxyName)
-  );
-}
-
-function ensureRegionProxyGroups(config) {
-  if (!Array.isArray(config.proxies)) return;
-
-  const keptProxyNames = (config.proxies || [])
-    .map(getProxyName)
-    .filter(Boolean)
-    .filter((proxyName) => shouldKeepProxyName(proxyName));
-
-  let groups = getProxyGroups(config);
-  const removedGroupNames = new Set();
-
-  for (const regionGroup of regionProxyGroups) {
-    const regionProxyNames = keptProxyNames.filter((proxyName) => {
-      const region = getProxyRegion(proxyName);
-
-      return region && region.id === regionGroup.regionId;
-    });
-
-    if (regionProxyNames.length === 0) {
-      removedGroupNames.add(regionGroup.name);
-      console.warn(
-        `[clash-verge] No ${regionGroup.name} proxy nodes found. ${regionGroup.name} group was skipped.`,
-      );
-      continue;
-    }
-
-    const oldGroup = groups.find(
-      (group) => group && group.name === regionGroup.name,
-    );
-
-    const nextGroup = {
-      ...oldGroup,
-      name: regionGroup.name,
-      type: "select",
-      icon: oldGroup?.icon || regionGroup.icon,
-      proxies: regionProxyNames,
-    };
-
-    // 手动选择组不需要延迟检测字段，清理原地区组可能残留的配置。
-    delete nextGroup.url;
-    delete nextGroup.interval;
-    delete nextGroup.lazy;
-    delete nextGroup.tolerance;
-
-    if (oldGroup) {
-      groups[groups.indexOf(oldGroup)] = nextGroup;
-    } else {
-      groups.push(nextGroup);
-    }
-  }
-
-  if (removedGroupNames.size > 0) {
-    groups = groups.filter(
-      (group) => !group || !removedGroupNames.has(group.name),
-    );
-  }
-
-  config["proxy-groups"] = groups;
-}
-
-function getManagedProxyGroupProxies(
-  config,
-  profileName,
-  groupName,
-  includeMainPolicy = true,
-  proxies,
-) {
-  const groupNames = new Set(getProxyGroupNames(config));
-  const candidates = proxies ?? [
-    ...(includeMainPolicy ? [resolveProxyPolicy(config, profileName)] : []),
-    ...defaultRegionProxyGroups.map((regionGroup) => regionGroup.name),
-  ];
-
-  return Array.from(new Set(candidates)).filter(
-    (candidate) =>
-      candidate &&
-      candidate !== groupName &&
-      (candidate === "DIRECT" || groupNames.has(candidate)),
-  );
-}
-
-function ensureSelectProxyGroup(config, profileName, definition) {
-  const { includeMainPolicy = true, ...groupDefinition } = definition;
-  const groups = getProxyGroups(config);
-  const oldGroup = groups.find(
-    (group) => group && group.name === groupDefinition.name,
-  );
-  const proxies = getManagedProxyGroupProxies(
-    config,
-    profileName,
-    groupDefinition.name,
-    includeMainPolicy,
-    groupDefinition.proxies,
-  );
-
-  if (proxies.length === 0) {
-    config["proxy-groups"] = groups.filter(
-      (group) => !group || group.name !== groupDefinition.name,
-    );
-    console.warn(
-      `[clash-verge] No proxy groups found for ${groupDefinition.name}. ${groupDefinition.name} rules were skipped.`,
-    );
-    return;
-  }
-
-  const nextGroup = {
-    ...oldGroup,
-    ...groupDefinition,
-    icon: oldGroup?.icon || groupDefinition.icon,
-    proxies,
+function runGlobalExtend(config, profileName, options = {}) {
+  const effectiveDnsOverrides = options.dnsOverrides ?? dnsOverrides;
+  const policyConfig = {
+    proxyMatchers,
+    proxyRegions,
+    excludedProxyNameRules,
+    includedProxyNameRules,
+    mainProxyGroup,
+    regionProxyGroups,
+    profilePolicyMap,
+    proxyPolicyCandidates,
+    selectProxyGroups,
+    ruleProviderRules,
+    ...options.policyConfig,
   };
+  const onWarn = options.onWarn ?? ((message) => console.warn(message));
 
-  // 手动选择组不需要延迟检测字段，避免订阅自带的 url-test 配置残留。
-  delete nextGroup.url;
-  delete nextGroup.interval;
+  applyDnsOverrides(config, effectiveDnsOverrides);
+  applyQuicSniffing(config);
 
-  if (oldGroup) {
-    groups[groups.indexOf(oldGroup)] = nextGroup;
-  } else {
-    groups.push(nextGroup);
+  const matcher = createProxyMatcher(policyConfig);
+  const groupResult = rebuildProxyGroups({
+    proxies: config.proxies,
+    originalGroups: config["proxy-groups"],
+    profileName,
+    policyConfig,
+    matcher,
+  });
+
+  const ruleResult = rewriteRulesAndProviders({
+    rules: config.rules,
+    ruleProviders: config["rule-providers"],
+    subRules: config["sub-rules"],
+    groupNames: groupResult.groupNames,
+    originalMainGroupName: groupResult.originalMainGroupName,
+    wrapperGroupPolicyMap: groupResult.wrapperGroupPolicyMap,
+    mainProxyGroupName: policyConfig.mainProxyGroup.name,
+    ruleProviderRules: policyConfig.ruleProviderRules,
+  });
+
+  config["proxy-groups"] = groupResult.proxyGroups;
+  config.rules = ruleResult.rules;
+  if (config["rule-providers"] && typeof config["rule-providers"] === "object") {
+    config["rule-providers"] = ruleResult.ruleProviders;
   }
 
-  config["proxy-groups"] = groups;
-}
-
-function removeProxyGroup(config, groupName) {
-  const groups = getProxyGroups(config);
-  const nextGroups = groups.filter(
-    (group) => !group || group.name !== groupName,
-  );
-
-  if (nextGroups.length !== groups.length) {
-    config["proxy-groups"] = nextGroups;
-  }
-}
-
-function compareProxyRegion(left, right) {
-  if (left.rank !== right.rank) {
-    return left.rank - right.rank;
+  for (const warning of [...matcher.warnings, ...groupResult.warnings]) {
+    onWarn(warning);
   }
 
-  return left.index - right.index;
-}
-
-function getProxyNameSet(config) {
-  if (!Array.isArray(config.proxies)) return new Set();
-
-  return new Set(config.proxies.map(getProxyName).filter(Boolean));
-}
-
-function filterAndSortProxyGroupProxies(config) {
-  const proxyNames = getProxyNameSet(config);
-  const groups = getProxyGroups(config);
-  const [firstGroup] = groups;
-
-  // 首组的显式成员只保留节点；通过 use 或 include-all 引入的节点不受影响。
-  if (
-    firstGroup?.name !== bilibiliProxyGroup.name &&
-    Array.isArray(firstGroup?.proxies)
-  ) {
-    firstGroup.proxies = firstGroup.proxies.filter((name) =>
-      proxyNames.has(name),
-    );
-  }
-  if (proxyNames.size === 0) return;
-
-  for (const group of groups) {
-    if (!group || !Array.isArray(group.proxies)) continue;
-
-    // 只跟踪订阅节点，策略组引用、DIRECT 等固定项不参与筛选。
-    const hadProxyNode = group.proxies.some((proxyName) =>
-      proxyNames.has(proxyName),
-    );
-
-    group.proxies = group.proxies.filter((proxyName) => {
-      if (!proxyNames.has(proxyName)) return true;
-
-      return shouldKeepProxyName(proxyName);
-    });
-
-    const hasProxyNode = group.proxies.some((proxyName) =>
-      proxyNames.has(proxyName),
-    );
-
-    // 仅当原组含订阅节点且筛选后清空时告警，避免对纯策略组误报。
-    if (hadProxyNode && !hasProxyNode) {
-      console.warn(
-        `[clash-verge] No proxy nodes remain in group "${group.name || "<unnamed>"}" after whitelist/blacklist filtering.`,
-      );
-    }
-
-    const sortedProxyNames = group.proxies
-      .map((proxyName, index) => ({
-        proxyName,
-        index,
-        rank:
-          typeof proxyName === "string"
-            ? getProxyRegionRank(proxyName)
-            : resolvedProxyRegions.length,
-      }))
-      .filter((item) => proxyNames.has(item.proxyName))
-      .sort(compareProxyRegion)
-      .map((item) => item.proxyName);
-
-    let sortedIndex = 0;
-    group.proxies = group.proxies.map((proxyName) => {
-      // 非订阅项保留原位置，只依次替换订阅节点所在的槽位。
-      if (!proxyNames.has(proxyName)) {
-        return proxyName;
-      }
-
-      const sortedProxyName = sortedProxyNames[sortedIndex];
-      sortedIndex += 1;
-
-      return sortedProxyName;
-    });
-  }
-}
-
-function configureProxyGroups(config, profileName) {
-  // 先清理旧 OpenAI 组，再建立服务组会引用的地区组。
-  removeProxyGroup(config, "OpenAI");
-  ensureRegionProxyGroups(config);
-  for (const groupDefinition of selectProxyGroups) {
-    ensureSelectProxyGroup(config, profileName, groupDefinition);
-  }
-  filterAndSortProxyGroupProxies(config);
+  return config;
 }
 
 function main(config, profileName) {
-  // 先应用公共 DNS 和 QUIC 嗅探设置。
-  applyDnsOverrides(config);
-  applyQuicSniffing(config);
-
-  // 规则需要引用最终的策略组，因此在策略组整理完成后再合并。
-  configureProxyGroups(config, profileName);
-  mergeProxyRules(config, profileName);
-  return config;
+  return runGlobalExtend(config, profileName);
 }
