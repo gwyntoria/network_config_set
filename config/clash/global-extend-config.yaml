@@ -2,18 +2,18 @@
 # 外部节点来源在各 profile 的 profile-extend-config.yaml 中配置。
 
 rule-providers:
-  GameDirect:
+  Anthropic:
     type: http
     behavior: classical
-    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/game-direct.yaml"
-    path: ./rules/GameDirect.yaml
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/anthropic.yaml"
+    path: ./rules/Anthropic.yaml
     interval: 86400
 
-  NetEaseMusic:
+  Apple:
     type: http
     behavior: classical
-    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/netease-music.yaml"
-    path: ./rules/NetEaseMusic.yaml
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple_Classical.yaml"
+    path: ./rules/Apple.yaml
     interval: 86400
 
   BiliBili:
@@ -23,18 +23,18 @@ rule-providers:
     path: ./rules/BiliBili.yaml
     interval: 86400
 
+  GameDirect:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/game-direct.yaml"
+    path: ./rules/GameDirect.yaml
+    interval: 86400
+
   GameProxy:
     type: http
     behavior: classical
     url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/game-proxy.yaml"
     path: ./rules/GameProxy.yaml
-    interval: 86400
-
-  Anthropic:
-    type: http
-    behavior: classical
-    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/anthropic.yaml"
-    path: ./rules/Anthropic.yaml
     interval: 86400
 
   Gemini:
@@ -44,27 +44,6 @@ rule-providers:
     path: ./rules/Gemini.yaml
     interval: 86400
 
-  OpenAI:
-    type: http
-    behavior: classical
-    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/openai.yaml"
-    path: ./rules/Openai.yaml
-    interval: 86400
-
-  TikTok:
-    type: http
-    behavior: classical
-    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/tiktok.yaml"
-    path: ./rules/TikTok.yaml
-    interval: 86400
-
-  YouTube:
-    type: http
-    behavior: classical
-    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/youtube.yaml"
-    path: ./rules/YouTube.yaml
-    interval: 86400
-
   Google:
     type: http
     behavior: classical
@@ -72,18 +51,25 @@ rule-providers:
     path: ./rules/Google.yaml
     interval: 86400
 
+  NetEaseMusic:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/netease-music.yaml"
+    path: ./rules/NetEaseMusic.yaml
+    interval: 86400
+
+  OpenAI:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/openai.yaml"
+    path: ./rules/Openai.yaml
+    interval: 86400
+
   PayPal:
     type: http
     behavior: classical
     url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/paypal.yaml"
     path: ./rules/PayPal.yaml
-    interval: 86400
-
-  Apple:
-    type: http
-    behavior: classical
-    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple_Classical.yaml"
-    path: ./rules/Apple.yaml
     interval: 86400
 
   Spotify:
@@ -98,4 +84,18 @@ rule-providers:
     behavior: classical
     url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/streaming.yaml"
     path: ./rules/Streaming.yaml
+    interval: 86400
+
+  TikTok:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/tiktok.yaml"
+    path: ./rules/TikTok.yaml
+    interval: 86400
+
+  YouTube:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/gwyntoria/network_config_set/refs/heads/main/rules/clash/youtube.yaml"
+    path: ./rules/YouTube.yaml
     interval: 86400
