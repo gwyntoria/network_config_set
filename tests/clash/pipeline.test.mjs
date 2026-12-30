@@ -55,6 +55,7 @@ test("full Verge 4-stage pipeline runs end-to-end across generated standalone sc
       { name: "国内直连", type: "select", proxies: ["DIRECT"] },
     ],
     "rule-providers": {
+      AD: { type: "http" },
       GameDirect: { type: "http" },
       OpenAI: { type: "http" },
       Apple: { type: "http" },
@@ -77,10 +78,12 @@ test("full Verge 4-stage pipeline runs end-to-end across generated standalone sc
   assert.equal(config.sniffer.enable, true);
   assert.deepEqual(Array.from(config.sniffer.sniff.QUIC.ports), [443]);
   assert.equal(config["rule-providers"].Unused, undefined);
+  assert.ok(config["rule-providers"].AD);
   assert.ok(config["rule-providers"].OpenAI);
   assert.ok(config["rule-providers"].Apple);
   assert.ok(config["rule-providers"].Spotify);
   assert.ok(config["rule-providers"].Streaming);
+  assert.equal(config.rules[0], "RULE-SET,AD,REJECT");
   const appleRuleIndex = config.rules.indexOf("RULE-SET,Apple,🍎 Apple");
   assert.ok(appleRuleIndex >= 0);
   assert.equal(config.rules[appleRuleIndex + 1], "RULE-SET,Spotify,🎧 Spotify");

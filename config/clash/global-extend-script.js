@@ -287,6 +287,7 @@ const selectProxyGroups = [
 // 规则集（Rule Provider）匹配顺序与目标策略，Mihomo 按首条命中执行（与策略组显示顺序相互独立）。
 // 目标支持三选一：policy（固定策略）、useMainPolicy（当前主代理组）、group（自定义策略组）。
 const ruleProviderRules = [
+  { policy: "REJECT", providerNames: ["AD"] },
   { policy: "DIRECT", providerNames: ["GameDirect", "NetEaseMusic"] },
   { useMainPolicy: true, providerNames: ["GameProxy"] },
   { group: openaiProxyGroup, providerNames: ["OpenAI", "Anthropic"] },
